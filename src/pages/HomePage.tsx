@@ -83,7 +83,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
               <div
                 key={product.id}
                 onClick={() => onSelectProduct(product)}
-                className="group flex flex-col cursor-pointer bg-white"
+                className="group flex flex-col cursor-pointer bg-transparent"
               >
                 <ProductCardImage product={product}>
                   {product.badge && (
