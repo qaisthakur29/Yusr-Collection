@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Product,
@@ -7,7 +7,6 @@ import {
   fetchProductsCount,
   fetchProductCategories,
 } from '../data/products';
-import { useCart } from '../context/CartContext';
 import { ProductCardImage } from '../components/ProductCardImage';
 
 const PAGE_SIZE = 8;
@@ -18,7 +17,6 @@ interface ShopPageProps {
 }
 
 export function ShopPage({ onSelectProduct }: ShopPageProps) {
-  const { addToCart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -26,7 +24,6 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState<ProductSort>('featured');
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, 'S' | 'M' | 'L' | 'XL' | 'XXL'>>({});
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
@@ -68,12 +65,6 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
       cancelled = true;
     };
   }, [selectedCategory, sortBy, page]);
-
-  const handleQuickAdd = (product: Product, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const size = selectedSizes[product.id] || 'L';
-    addToCart(product, size, 1);
-  };
 
   return (
     <div className="bg-white min-h-[100dvh] py-8 sm:py-12">
@@ -147,9 +138,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                   </div>
                 </div>
               ))
-            : products.map((product) => {
-            const currentSize = selectedSizes[product.id] || 'L';
-            return (
+            : products.map((product) => (
               <div
                 key={product.id}
                 onClick={() => onSelectProduct(product)}
@@ -161,14 +150,6 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                       {product.badge}
                     </div>
                   )}
-                  <div className="absolute inset-x-2 bottom-2 hidden md:flex opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <button
-                      onClick={(e) => handleQuickAdd(product, e)}
-                      className="w-full min-h-[40px] py-2 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-xs uppercase tracking-wide rounded-md transition-colors shadow-sm"
-                    >
-                      Quick Add ({currentSize})
-                    </button>
-                  </div>
                 </ProductCardImage>
 
                 {/* Details */}
@@ -193,29 +174,6 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                     </h2>
                   </div>
 
-                  {/* Size Selector */}
-                  <div
-                    className="flex items-center gap-1 my-2 overflow-x-auto pb-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {product.sizes.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() =>
-                          setSelectedSizes((prev) => ({ ...prev, [product.id]: s }))
-                        }
-                        className={`min-w-[28px] h-7 px-1.5 text-[11px] font-heading font-semibold rounded-md transition-colors border ${
-                          currentSize === s
-                            ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
-                            : 'bg-white text-[#666666] border-[#E5E5E5] hover:border-[#1A1A1A]'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-
                   {/* Price */}
                   <div className="flex items-baseline justify-between pt-1">
                     <div className="flex items-baseline gap-2">
@@ -231,17 +189,9 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                     </span>
                   </div>
 
-                  {/* Mobile Add to Cart Button */}
-                  <button
-                    onClick={(e) => handleQuickAdd(product, e)}
-                    className="md:hidden mt-3 w-full min-h-[44px] py-2.5 bg-[#C2A77A] text-[#111111] font-heading font-bold text-xs uppercase tracking-wide rounded-md"
-                  >
-                    Add to Cart ({currentSize})
-                  </button>
                 </div>
               </div>
-            );
-          })}
+            ))}
         </div>
 
         {/* Empty state */}

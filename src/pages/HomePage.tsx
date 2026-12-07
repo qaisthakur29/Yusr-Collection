@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Product, fetchProductsFromDB } from '../data/products';
-import { useCart } from '../context/CartContext';
 import { optimizeImage } from '../lib/image';
 import { ProductCardImage } from '../components/ProductCardImage';
 
@@ -11,11 +10,8 @@ interface HomePageProps {
 }
 
 export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
-  const { addToCart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedQuickSize, setSelectedQuickSize] = useState<Record<string, 'S' | 'M' | 'L' | 'XL' | 'XXL'>>({});
-  const [addedBanner, setAddedBanner] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,24 +25,8 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
     };
   }, []);
 
-  const handleQuickAdd = (product: Product, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const size = selectedQuickSize[product.id] || 'L';
-    addToCart(product, size, 1);
-    setAddedBanner(`Added ${product.name} (Size ${size})`);
-    setTimeout(() => setAddedBanner(null), 2500);
-  };
-
   return (
     <div className="flex flex-col min-h-[100dvh] bg-white">
-      {/* Toast Notification */}
-      {addedBanner && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1A1A1A] text-white px-4 py-3 shadow-xl rounded-md flex items-center gap-3 text-xs font-heading font-semibold border-l-4 border-[#C2A77A] animate-fade-in">
-          <Check className="w-4 h-4 text-[#C2A77A]" />
-          <span>{addedBanner}</span>
-        </div>
-      )}
-
       {/* 1. HERO SECTION BANNER */}
       {/* Anchored with object-top and responsive height (h-[60vh] md:h-[80vh]) to prevent top logo cropping */}
       <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] min-h-[420px] max-h-[850px] bg-[#121212] overflow-hidden flex flex-col justify-end">
@@ -116,9 +96,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
           {loading ? (
             <p className="col-span-2 md:col-span-4 text-sm text-[#666666] font-body">Loading...</p>
           ) : null}
-          {(loading ? [] : products).map((product) => {
-            const activeSize = selectedQuickSize[product.id] || 'L';
-            return (
+          {(loading ? [] : products).map((product) => (
               <div
                 key={product.id}
                 onClick={() => onSelectProduct(product)}
@@ -130,14 +108,6 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
                       {product.badge}
                     </div>
                   )}
-                  <div className="absolute inset-x-2 bottom-2 hidden md:flex opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <button
-                      onClick={(e) => handleQuickAdd(product, e)}
-                      className="w-full min-h-[40px] py-2 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-xs uppercase tracking-wide rounded-md transition-colors shadow-md"
-                    >
-                      Quick Add ({activeSize})
-                    </button>
-                  </div>
                 </ProductCardImage>
 
                 {/* Product Metadata */}
@@ -163,29 +133,6 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
                     </h3>
                   </div>
 
-                  {/* Size Pill Selector for Mobile & Desktop */}
-                  <div
-                    className="flex items-center gap-1 my-2 overflow-x-auto pb-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {product.sizes.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() =>
-                          setSelectedQuickSize((prev) => ({ ...prev, [product.id]: s }))
-                        }
-                        className={`min-w-[28px] h-7 px-1.5 text-[11px] font-heading font-semibold rounded-md transition-colors border ${
-                          activeSize === s
-                            ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
-                            : 'bg-white text-[#666666] border-[#E5E5E5] hover:border-[#1A1A1A]'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-
                   {/* Price Row */}
                   <div className="flex items-baseline justify-between pt-1">
                     <div className="flex items-baseline gap-2">
@@ -201,17 +148,9 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
                     </span>
                   </div>
 
-                  {/* Mobile Quick Add Button (min 44px) */}
-                  <button
-                    onClick={(e) => handleQuickAdd(product, e)}
-                    className="md:hidden mt-3 w-full min-h-[44px] py-2.5 bg-[#C2A77A] text-[#111111] font-heading font-bold text-xs uppercase tracking-wide rounded-md"
-                  >
-                    Add to Cart ({activeSize})
-                  </button>
                 </div>
               </div>
-            );
-          })}
+            ))}
         </div>
       </section>
 
