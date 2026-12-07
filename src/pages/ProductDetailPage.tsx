@@ -183,7 +183,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
           
           {/* Left Column: Image Gallery */}
           <div className="space-y-4">
-            <div className="relative aspect-[4/5] w-full max-w-[85%] sm:max-w-none mx-auto bg-[#F5F5F5] border border-[#E5E5E5] overflow-hidden">
+            <div className="relative aspect-[4/5] w-full max-w-[85%] sm:max-w-none mx-auto bg-transparent overflow-hidden">
               {/* The product hero is this page's LCP element, so unlike the
                   below-the-fold gallery images it must load eagerly. */}
               <img
@@ -192,7 +192,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center mix-blend-multiply"
                 referrerPolicy="no-referrer"
               />
               {product.badge && (
@@ -539,7 +539,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex-1 min-h-[46px] py-3 bg-[#1A1A1A] hover:bg-[#333333] text-white font-heading font-medium text-sm tracking-wide rounded-md flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 min-h-[46px] py-3 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-medium text-sm tracking-wide rounded-md flex items-center justify-center gap-2 transition-colors"
         >
           {justAdded ? (
             <>
