@@ -67,13 +67,13 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
   }, [selectedCategory, sortBy, page]);
 
   return (
-    <div className="bg-white min-h-[100dvh] py-8 sm:py-12">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] py-8 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Page Header */}
         <div className="border-b border-[#E5E5E5] pb-6 mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C2A77A] mb-1">
+            <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C62828] mb-1">
               ALL DROPS
             </div>
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl uppercase tracking-tight text-[#1A1A1A]">
@@ -116,7 +116,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ProductSort)}
-              className="min-h-[40px] px-3 py-1.5 border border-[#E5E5E5] bg-white text-xs font-heading font-semibold uppercase rounded-md text-[#1A1A1A] focus:outline-none focus:border-[#C2A77A]"
+              className="min-h-[40px] px-3 py-1.5 border border-[#E5E5E5] bg-white text-xs font-heading font-semibold uppercase rounded-md text-[#1A1A1A] focus:outline-none focus:border-[#C62828]"
             >
               <option value="featured">Featured Drop</option>
               <option value="price-asc">Price: Low to High</option>
@@ -146,7 +146,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
               >
                 <ProductCardImage product={product}>
                   {product.badge && (
-                    <div className="absolute top-2.5 left-2.5 bg-[#1A1A1A] text-white px-2 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider">
+                    <div className="absolute top-2.5 left-2.5 bg-[#C62828] text-white px-2 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider">
                       {product.badge}
                     </div>
                   )}
@@ -158,7 +158,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                     <span className="text-[11px] font-heading uppercase text-[#666666] tracking-wider block">
                       {product.tag || product.category}
                     </span>
-                    <h2 className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase tracking-[0.02em] mt-0.5 group-hover:text-[#C2A77A] transition-colors line-clamp-1">
+                    <h2 className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase tracking-[0.02em] mt-0.5 group-hover:text-[#C62828] transition-colors line-clamp-1">
                       {/* A real <a> so Googlebot can follow the product URL. */}
                       <a
                         href={`/product/${product.slug}`}
@@ -184,7 +184,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                         ₹{product.mrp}
                       </span>
                     </div>
-                    <span className="text-[11px] text-emerald-700 font-semibold uppercase">
+                    <span className="text-[11px] text-[#C62828] font-semibold uppercase">
                       Save ₹{product.mrp - product.price}
                     </span>
                   </div>

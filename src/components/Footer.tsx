@@ -30,8 +30,8 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-[#E5E5E5]">
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C2A77A]">
-              <ShieldCheck className="w-4 h-4 text-[#C2A77A]" />
+            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C62828]">
+              <ShieldCheck className="w-4 h-4 text-[#C62828]" />
             </div>
             <div>
               <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
@@ -44,8 +44,8 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C2A77A]">
-              <Truck className="w-4 h-4 text-[#C2A77A]" />
+            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C62828]">
+              <Truck className="w-4 h-4 text-[#C62828]" />
             </div>
             <div>
               <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
@@ -58,8 +58,8 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C2A77A]">
-              <RefreshCw className="w-4 h-4 text-[#C2A77A]" />
+            <div className="w-9 h-9 bg-[#F7F4EE] rounded-md flex items-center justify-center shrink-0 text-[#C62828]">
+              <RefreshCw className="w-4 h-4 text-[#C62828]" />
             </div>
             <div>
               <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
@@ -99,7 +99,7 @@ export function Footer({ onNavigate }: FooterProps) {
               Yusr means "Ease". We craft modest, high-end streetwear for believers, gym bros, and fighters who carry their legacy with pride.
             </p>
             <div className="pt-1 text-xs text-[#1A1A1A]">
-              <span className="text-[#C2A77A] font-bold">Rooted in Faith.</span> Built on Struggles.
+              <span className="text-[#C62828] font-bold">Rooted in Faith.</span> Built on Struggles.
             </div>
           </div>
 
@@ -190,9 +190,9 @@ export function Footer({ onNavigate }: FooterProps) {
               </a>
               <a
                 href="mailto:yusrrcollections@gmail.com"
-                className="flex items-center gap-2.5 text-sm font-medium text-[#1A1A1A] hover:text-[#C2A77A] transition-colors py-1"
+                className="flex items-center gap-2.5 text-sm font-medium text-[#1A1A1A] hover:text-[#C62828] transition-colors py-1"
               >
-                <Mail className="w-4 h-4 text-[#C2A77A]" />
+                <Mail className="w-4 h-4 text-[#C62828]" />
                 <span className="truncate">yusrrcollections@gmail.com</span>
               </a>
             </div>
@@ -211,7 +211,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Yusr Collection on Instagram"
-                  className="flex items-center justify-center w-10 h-10 rounded-full border border-current hover:border-[#C2A77A] hover:text-[#C2A77A] transition-colors duration-300"
+                  className="flex items-center justify-center w-10 h-10 rounded-full border border-current hover:border-[#C62828] hover:text-[#C62828] transition-colors duration-300"
                 >
                   <Instagram className="w-4 h-4" />
                 </a>
@@ -220,7 +220,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Yusr Collection on Facebook"
-                  className="flex items-center justify-center w-10 h-10 rounded-full border border-current hover:border-[#C2A77A] hover:text-[#C2A77A] transition-colors duration-300"
+                  className="flex items-center justify-center w-10 h-10 rounded-full border border-current hover:border-[#C62828] hover:text-[#C62828] transition-colors duration-300"
                 >
                   <Facebook className="w-4 h-4" />
                 </a>

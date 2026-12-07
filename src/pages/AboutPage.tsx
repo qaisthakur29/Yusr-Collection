@@ -7,19 +7,19 @@ interface AboutPageProps {
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
   return (
-    <div className="bg-white min-h-[100dvh] py-12 sm:py-16">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] py-12 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="border-b border-[#E5E5E5] pb-6 mb-8 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F7F4EE] border border-[#C2A77A]/30 text-[#1A1A1A] font-heading font-semibold text-xs tracking-[0.15em] uppercase mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#C2A77A]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F7F4EE] border border-[#C62828]/30 text-[#1A1A1A] font-heading font-semibold text-xs tracking-[0.15em] uppercase mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#C62828]" />
             <span>OUR STORY</span>
           </div>
           <h1 className="font-heading font-extrabold text-3xl sm:text-4xl uppercase tracking-tight text-[#1A1A1A]">
             THE YUSR STORY
           </h1>
-          <p className="font-heading font-semibold text-sm sm:text-base text-[#C2A77A] uppercase tracking-wide mt-2">
+          <p className="font-heading font-semibold text-sm sm:text-base text-[#C62828] uppercase tracking-wide mt-2">
             Rooted in Faith. Built on Struggles.
           </p>
         </div>
@@ -34,7 +34,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             My journey started at the age of 13 with POD (Print on Demand), dropshipping, and reselling. I’ve made my mistakes, and I don’t claim to be perfect. I am not a saint; I am just a flawed human, a "gunahgar," trying every day to be better and take a step towards my Deen.
           </p>
 
-          <div className="p-6 bg-[#F9F9F9] border-l-4 border-[#C2A77A] my-6">
+          <div className="p-6 bg-[#F9F9F9] border-l-4 border-[#C62828] my-6">
             <p className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase leading-snug">
               "Looking around, I saw the streetwear culture becoming increasingly loud and vulgar. There was a massive void for a brand that felt premium, looked aggressive on the streets, yet stayed completely true to our Islamic identity and modesty."
             </p>
@@ -63,7 +63,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="mt-8">
               <button
                 onClick={() => onNavigate('/shop')}
-                className="min-h-[48px] px-8 py-3.5 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-xs sm:text-sm uppercase tracking-[0.05em] transition-all inline-flex items-center gap-2"
+                className="min-h-[48px] px-8 py-3.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-[0.05em] transition-all inline-flex items-center gap-2"
               >
                 <span>EXPLORE THE COLLECTION</span>
                 <ArrowRight className="w-4 h-4" />

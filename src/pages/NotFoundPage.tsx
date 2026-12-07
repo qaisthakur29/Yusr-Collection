@@ -13,12 +13,12 @@ interface NotFoundPageProps {
  */
 export function NotFoundPage({ onNavigate }: NotFoundPageProps) {
   return (
-    <div className="bg-white min-h-[60dvh] flex items-center justify-center py-16 px-4">
+    <div className="bg-[#F9F6F0] min-h-[60dvh] flex items-center justify-center py-16 px-4">
       <div className="max-w-md w-full text-center border border-[#E5E5E5] bg-white p-8 sm:p-10">
         <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-[#F7F4EE] flex items-center justify-center">
-          <SearchX className="w-6 h-6 text-[#C2A77A]" />
+          <SearchX className="w-6 h-6 text-[#C62828]" />
         </div>
-        <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C2A77A] mb-1">
+        <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C62828] mb-1">
           404
         </div>
         <h1 className="font-heading font-extrabold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
@@ -34,7 +34,7 @@ export function NotFoundPage({ onNavigate }: NotFoundPageProps) {
               e.preventDefault();
               onNavigate('/shop');
             }}
-            className="min-h-[48px] px-6 py-3 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center transition-colors"
+            className="min-h-[48px] px-6 py-3 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center transition-colors"
           >
             Shop the Collection
           </a>

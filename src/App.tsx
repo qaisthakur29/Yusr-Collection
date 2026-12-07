@@ -247,7 +247,7 @@ export default function App() {
 
   return (
     <CartProvider>
-      <div className="min-h-[100dvh] flex flex-col bg-white text-[#1A1A1A] overflow-x-hidden">
+      <div className="min-h-[100dvh] flex flex-col bg-[#F9F6F0] text-[#1A1A1A] overflow-x-hidden">
         {/* Global Navigation */}
         <Navbar currentPath={currentPath} onNavigate={navigateTo} />
 
@@ -257,7 +257,7 @@ export default function App() {
             fallback={
               <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3">
                 <div
-                  className="w-8 h-8 border-2 border-[#E5E5E5] border-t-[#C2A77A] rounded-full animate-spin"
+                  className="w-8 h-8 border-2 border-[#E5E5E5] border-t-[#C62828] rounded-full animate-spin"
                   role="status"
                   aria-label="Loading"
                 />

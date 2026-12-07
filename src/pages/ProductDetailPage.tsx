@@ -31,7 +31,7 @@ interface ProductDetailPageProps {
 // never lands on a real DOM element. Markdown is rendered without rehype-raw, so
 // raw HTML in the description is escaped rather than injected.
 const MD_HEADING = 'font-heading font-semibold text-xs tracking-wide text-[#1A1A1A] pt-3';
-const MD_LINK = 'underline decoration-[#C2A77A] underline-offset-2 hover:text-[#C2A77A]';
+const MD_LINK = 'underline decoration-[#C62828] underline-offset-2 hover:text-[#C62828]';
 
 const MARKDOWN_COMPONENTS: Components = {
   // h1/h2 collapse into h3 so a description can never add a second page-level
@@ -134,7 +134,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
       : [product.image];
 
   return (
-    <div className="bg-white min-h-[100dvh] pt-6 sm:pt-12 pb-28 lg:pb-14">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] pt-6 sm:pt-12 pb-28 lg:pb-14">
       {/* Breadcrumb & Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <div className="flex items-center justify-between text-xs text-[#666666]">
@@ -196,7 +196,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
                 referrerPolicy="no-referrer"
               />
               {product.badge && (
-                <div className="absolute top-4 left-4 bg-[#1A1A1A] text-white px-3 py-1 text-xs font-heading font-bold uppercase tracking-wider">
+                <div className="absolute top-4 left-4 bg-[#C62828] text-white px-3 py-1 text-xs font-heading font-bold uppercase tracking-wider">
                   {product.badge}
                 </div>
               )}
@@ -234,7 +234,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
 
             {/* Title & Tagline */}
             <div>
-              <span className="text-[11px] font-heading font-semibold text-[#C2A77A] tracking-[0.12em] block mb-2">
+              <span className="text-[11px] font-heading font-semibold text-[#C62828] tracking-[0.12em] block mb-2">
                 {product.tag || 'Yusr Original Drop'}
               </span>
               <h1 className="font-heading font-medium text-xl sm:text-2xl tracking-[-0.01em] text-[#1A1A1A] leading-snug">
@@ -267,7 +267,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
               <span className="font-body text-sm text-[#999999] line-through tabular-nums">
                 ₹{product.mrp}
               </span>
-              <span className="text-[#C2A77A] text-[11px] font-heading font-semibold">
+              <span className="text-[#C62828] text-[11px] font-heading font-semibold">
                 Save ₹{product.mrp - product.price}
               </span>
             </div>
@@ -283,7 +283,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
                   onClick={() => setShowSizeModal(true)}
                   className="flex items-center gap-1 text-xs font-body text-[#666666] hover:text-[#1A1A1A] min-h-[44px]"
                 >
-                  <Ruler className="w-3.5 h-3.5 text-[#C2A77A]" />
+                  <Ruler className="w-3.5 h-3.5 text-[#C62828]" />
                   <span className="underline underline-offset-2">Size guide</span>
                 </button>
               </div>
@@ -314,7 +314,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full min-h-[52px] py-4 bg-[#1A1A1A] hover:bg-[#333333] text-white font-heading font-medium text-sm tracking-wide rounded-md transition-colors flex items-center justify-center gap-2"
+                className="w-full min-h-[52px] py-4 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-medium text-sm tracking-wide rounded-md transition-colors flex items-center justify-center gap-2"
               >
                 {justAdded ? (
                   <>
@@ -358,22 +358,22 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
             {/* Delivery estimate & trust */}
             <div className="mt-6 border-t border-[#E5E5E5] pt-6 space-y-3 text-xs font-body text-[#666666]">
               <div className="flex items-center gap-2.5">
-                <CalendarDays className="w-4 h-4 text-[#C2A77A] shrink-0" />
+                <CalendarDays className="w-4 h-4 text-[#C62828] shrink-0" />
                 <span>
                   Estimated delivery:{' '}
                   <span className="text-[#1A1A1A] font-medium">7 - 14 days</span>
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Truck className="w-4 h-4 text-[#C2A77A] shrink-0" />
+                <Truck className="w-4 h-4 text-[#C62828] shrink-0" />
                 <span>Free shipping Pan-India on prepaid · COD available</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <RotateCcw className="w-4 h-4 text-[#C2A77A] shrink-0" />
+                <RotateCcw className="w-4 h-4 text-[#C62828] shrink-0" />
                 <span>48-hour size exchange (unboxing video required)</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#C2A77A] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#C62828] shrink-0" />
                 <span>Made-to-order print · dispatches in 3–5 days</span>
               </div>
             </div>

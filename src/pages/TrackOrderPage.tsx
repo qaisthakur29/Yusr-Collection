@@ -74,12 +74,12 @@ export function TrackOrderPage() {
   const hasTrackingLink = currentStep === 2 && trackingUrl.length > 5;
 
   return (
-    <div className="bg-white min-h-[100dvh] py-12 sm:py-16">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] py-12 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
 
         {/* Header */}
         <div className="border-b border-[#E5E5E5] pb-6 mb-8 text-center sm:text-left">
-          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C2A77A] mb-1">
+          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C62828] mb-1">
             FULFILLMENT & LOGISTICS
           </div>
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
@@ -106,13 +106,13 @@ export function TrackOrderPage() {
                 placeholder="Enter Order ID (e.g., YUSR-123456)"
                 value={orderQuery}
                 onChange={(e) => setOrderQuery(e.target.value)}
-                className="w-full min-h-[44px] pl-10 pr-3.5 border border-[#E5E5E5] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#C2A77A]"
+                className="w-full min-h-[44px] pl-10 pr-3.5 border border-[#E5E5E5] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#C62828]"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[44px] px-6 py-2.5 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-60"
+              className="min-h-[44px] px-6 py-2.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-xs uppercase tracking-wider transition-colors disabled:opacity-60"
             >
               {loading ? 'CHECKING…' : 'TRACK ORDER'}
             </button>
@@ -122,8 +122,8 @@ export function TrackOrderPage() {
           {notFound && (
             <div className="mt-6 pt-6 border-t border-[#E5E5E5]">
               <div className="bg-white border border-[#E5E5E5] p-6 sm:p-8 text-center space-y-3">
-                <div className="w-14 h-14 rounded-full bg-[#F7F4EE] border border-[#C2A77A] flex items-center justify-center mx-auto">
-                  <SearchX className="w-6 h-6 text-[#C2A77A]" />
+                <div className="w-14 h-14 rounded-full bg-[#F7F4EE] border border-[#C62828] flex items-center justify-center mx-auto">
+                  <SearchX className="w-6 h-6 text-[#C62828]" />
                 </div>
                 <h3 className="font-heading font-extrabold text-lg uppercase tracking-tight text-[#1A1A1A]">
                   Order Not Found
@@ -157,7 +157,7 @@ export function TrackOrderPage() {
                     {order.order_number ?? order.id}
                   </div>
                 </div>
-                <span className="ml-3 shrink-0 px-2.5 py-1 bg-[#F7F4EE] border border-[#C2A77A] text-[11px] font-heading font-bold text-[#1A1A1A] uppercase">
+                <span className="ml-3 shrink-0 px-2.5 py-1 bg-[#F7F4EE] border border-[#C62828] text-[11px] font-heading font-bold text-[#1A1A1A] uppercase">
                   {currentStep === 3 ? 'DELIVERED' : 'ACTIVE'}
                 </span>
               </div>
@@ -170,7 +170,7 @@ export function TrackOrderPage() {
                     state === 'done'
                       ? 'bg-[#1A1A1A] text-white'
                       : state === 'current'
-                        ? 'bg-[#C2A77A] text-[#111111]'
+                        ? 'bg-[#C62828] text-white'
                         : 'bg-[#E5E5E5] text-[#666666]';
                   const text = state === 'upcoming' ? 'text-[#666666]' : 'text-[#1A1A1A]';
                   return (
@@ -203,7 +203,7 @@ export function TrackOrderPage() {
                     href={trackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full min-h-[52px] px-8 py-4 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2.5 transition-colors shadow-sm"
+                    className="w-full min-h-[52px] px-8 py-4 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2.5 transition-colors shadow-sm"
                   >
                     <Truck className="w-5 h-5" />
                     <span>Track Package</span>
@@ -225,7 +225,7 @@ export function TrackOrderPage() {
 
             <div className="p-4 border border-[#E5E5E5] bg-white space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-xs uppercase tracking-wider text-[#1A1A1A]">
-                <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+                <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
                 1. Order Confirmation
               </div>
               <p className="text-xs text-[#666666]">
@@ -235,7 +235,7 @@ export function TrackOrderPage() {
 
             <div className="p-4 border border-[#E5E5E5] bg-white space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-xs uppercase tracking-wider text-[#1A1A1A]">
-                <Clock className="w-4 h-4 text-[#C2A77A]" />
+                <Clock className="w-4 h-4 text-[#C62828]" />
                 2. Processing & Packing
               </div>
               <p className="text-xs text-[#666666]">
@@ -245,7 +245,7 @@ export function TrackOrderPage() {
 
             <div className="p-4 border border-[#E5E5E5] bg-white space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-xs uppercase tracking-wider text-[#1A1A1A]">
-                <Truck className="w-4 h-4 text-[#C2A77A]" />
+                <Truck className="w-4 h-4 text-[#C62828]" />
                 3. Shipping
               </div>
               <p className="text-xs text-[#666666]">
@@ -255,7 +255,7 @@ export function TrackOrderPage() {
 
             <div className="p-4 border border-[#E5E5E5] bg-white space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-xs uppercase tracking-wider text-[#1A1A1A]">
-                <PackageCheck className="w-4 h-4 text-[#C2A77A]" />
+                <PackageCheck className="w-4 h-4 text-[#C62828]" />
                 4. Delivery
               </div>
               <p className="text-xs text-[#666666]">
@@ -265,7 +265,7 @@ export function TrackOrderPage() {
           </div>
 
           {/* Help Box for delays */}
-          <div className="p-6 bg-[#F9F9F9] border-l-4 border-[#C2A77A] mt-8 space-y-3">
+          <div className="p-6 bg-[#F9F9F9] border-l-4 border-[#C62828] mt-8 space-y-3">
             <h3 className="font-heading font-bold text-sm uppercase tracking-wider text-[#1A1A1A]">
               Still haven't received a tracking link after 6 days?
             </h3>

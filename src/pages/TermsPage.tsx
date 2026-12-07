@@ -3,12 +3,12 @@ import { FileText, CheckCircle2 } from 'lucide-react';
 
 export function TermsPage() {
   return (
-    <div className="bg-white min-h-[100dvh] py-12 sm:py-16">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] py-12 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="border-b border-[#E5E5E5] pb-6 mb-8 text-center sm:text-left">
-          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C2A77A] mb-1">
+          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C62828] mb-1">
             LEGAL
           </div>
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
@@ -24,7 +24,7 @@ export function TermsPage() {
           
           <div className="p-5 border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
             <h2 className="font-heading font-bold text-sm uppercase tracking-wide text-[#1A1A1A] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
               Made-to-Order Products
             </h2>
             <p className="text-xs sm:text-sm text-[#666666]">
@@ -34,7 +34,7 @@ export function TermsPage() {
 
           <div className="p-5 border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
             <h2 className="font-heading font-bold text-sm uppercase tracking-wide text-[#1A1A1A] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
               Pricing
             </h2>
             <p className="text-xs sm:text-sm text-[#666666]">
@@ -44,7 +44,7 @@ export function TermsPage() {
 
           <div className="p-5 border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
             <h2 className="font-heading font-bold text-sm uppercase tracking-wide text-[#1A1A1A] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
               Intellectual Property
             </h2>
             <p className="text-xs sm:text-sm text-[#666666]">
@@ -54,7 +54,7 @@ export function TermsPage() {
 
           <div className="p-5 border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
             <h2 className="font-heading font-bold text-sm uppercase tracking-wide text-[#1A1A1A] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
               Order Cancellation
             </h2>
             <p className="text-xs sm:text-sm text-[#666666]">
@@ -64,7 +64,7 @@ export function TermsPage() {
 
           <div className="p-5 border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
             <h2 className="font-heading font-bold text-sm uppercase tracking-wide text-[#1A1A1A] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#C2A77A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C62828]" />
               Governing Law
             </h2>
             <p className="text-xs sm:text-sm text-[#666666]">

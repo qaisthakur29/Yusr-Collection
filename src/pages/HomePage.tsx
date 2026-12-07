@@ -26,7 +26,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-[100dvh] bg-white">
+    <div className="flex flex-col min-h-[100dvh] bg-[#F9F6F0]">
       {/* 1. HERO SECTION BANNER */}
       {/* Anchored with object-top and responsive height (h-[60vh] md:h-[80vh]) to prevent top logo cropping */}
       <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] min-h-[420px] max-h-[850px] bg-[#121212] overflow-hidden">
@@ -54,7 +54,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
         {/* Section Title Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-[#E5E5E5] gap-4">
           <div>
-            <span className="text-xs font-heading font-bold tracking-[0.1em] uppercase text-[#C2A77A] block mb-1">
+            <span className="text-xs font-heading font-bold tracking-[0.1em] uppercase text-[#C62828] block mb-1">
               CURATED DROPS
             </span>
             <h2 className="font-redaction font-bold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
@@ -67,7 +67,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
               e.preventDefault();
               onNavigate('/shop');
             }}
-            className="text-xs font-heading font-bold tracking-wider uppercase text-[#1A1A1A] hover:text-[#C2A77A] flex items-center gap-1.5 min-h-[44px]"
+            className="text-xs font-heading font-bold tracking-wider uppercase text-[#1A1A1A] hover:text-[#C62828] flex items-center gap-1.5 min-h-[44px]"
           >
             <span>View All</span>
             <ChevronRight className="w-4 h-4" />
@@ -87,7 +87,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
               >
                 <ProductCardImage product={product}>
                   {product.badge && (
-                    <div className="absolute top-2.5 left-2.5 bg-[#1A1A1A] text-white px-2 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider">
+                    <div className="absolute top-2.5 left-2.5 bg-[#C62828] text-white px-2 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider">
                       {product.badge}
                     </div>
                   )}
@@ -99,7 +99,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
                     <span className="text-[11px] font-heading uppercase text-[#666666] tracking-wider block">
                       {product.tag || product.category}
                     </span>
-                    <h3 className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase tracking-[0.02em] mt-0.5 group-hover:text-[#C2A77A] transition-colors line-clamp-1">
+                    <h3 className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase tracking-[0.02em] mt-0.5 group-hover:text-[#C62828] transition-colors line-clamp-1">
                       {/* A real <a> so Googlebot can follow the product URL; the
                           card's own onClick is kept for the whole-card tap area. */}
                       <a
@@ -126,7 +126,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
                         ₹{product.mrp}
                       </span>
                     </div>
-                    <span className="text-[11px] text-emerald-700 font-semibold uppercase">
+                    <span className="text-[11px] text-[#C62828] font-semibold uppercase">
                       Save ₹{product.mrp - product.price}
                     </span>
                   </div>
@@ -140,7 +140,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
       {/* 4. BRAND MISSION STRIP */}
       <section className="bg-[#1A1A1A] text-white py-16 md:py-24 border-y border-[#262626] relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <span className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-[#C2A77A] block mb-3">
+          <span className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-[#C62828] block mb-3">
             OUR PHILOSOPHY
           </span>
           <h2 className="font-redaction font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
@@ -156,7 +156,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
               e.preventDefault();
               onNavigate('/about');
             }}
-            className="min-h-[48px] px-8 py-3.5 bg-transparent border-2 border-[#C2A77A] text-[#C2A77A] hover:bg-[#C2A77A] hover:text-[#111111] font-heading font-bold text-xs sm:text-sm uppercase tracking-[0.05em] rounded-md transition-all inline-flex items-center justify-center"
+            className="min-h-[48px] px-8 py-3.5 bg-transparent border-2 border-[#C62828] text-[#C62828] hover:bg-[#C62828] hover:text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-[0.05em] rounded-md transition-all inline-flex items-center justify-center"
           >
             READ THE FOUNDER'S STORY
           </a>

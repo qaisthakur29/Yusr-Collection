@@ -6,8 +6,8 @@
   --font-bodoni: 'Bodoni Moda', serif;
   --font-redaction: 'Redaction 10', serif;
 
-  --color-sand: #C2A77A;
-  --color-sand-hover: #B39665;
+  --color-sand: #C62828;
+  --color-sand-hover: #B71C1C;
   --color-sand-light: #F7F4EE;
   --color-charcoal: #1A1A1A;
   --color-deep-black: #111111;
@@ -81,7 +81,7 @@ p, span, div, a, li, input, textarea, select {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #111111;
-  background-color: #C2A77A;
+  background-color: #C62828;
 }
 
 .font-btn-secondary {
@@ -111,7 +111,7 @@ p, span, div, a, li, input, textarea, select {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C2A77A;
+  background: #C62828;
 }
 
 /* Hide Scrollbar for Horizontal Swipe (Product Cards) */

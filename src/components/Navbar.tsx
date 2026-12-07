@@ -26,7 +26,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   return (
     <>
       {/* Sticky Main Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5] transition-all">
+      <header className="sticky top-0 z-40 bg-[#F9F6F0]/95 backdrop-blur-md border-b border-[#E5E5E5] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           
           {/* Left Zone: Hamburger (mobile) or Navigation Links (desktop) */}
@@ -34,7 +34,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#1A1A1A] hover:text-[#C2A77A] transition-colors -ml-2"
+              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#1A1A1A] hover:text-[#C62828] transition-colors -ml-2"
               aria-label="Open navigation menu"
             >
               <Menu className="w-6 h-6" />
@@ -54,7 +54,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
                     }}
                     className={`relative py-2 text-sm tracking-[0.1em] uppercase transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'text-[#1A1A1A] font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C2A77A]'
+                        ? 'text-[#1A1A1A] font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#C62828]'
                         : 'text-[#666666] hover:text-[#1A1A1A]'
                     }`}
                   >
@@ -91,14 +91,14 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           <div className="flex items-center justify-end min-w-[120px] md:min-w-[200px]">
             <button
               onClick={openCart}
-              className="min-h-[44px] min-w-[44px] px-2 py-2 flex items-center gap-2 text-[#1A1A1A] hover:text-[#C2A77A] transition-colors relative"
+              className="min-h-[44px] min-w-[44px] px-2 py-2 flex items-center gap-2 text-[#1A1A1A] hover:text-[#C62828] transition-colors relative"
               aria-label="View Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
               <span className="hidden sm:inline font-heading font-semibold text-xs tracking-wide">
                 CART
               </span>
-              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[#C2A77A] text-[#111111] font-heading font-bold text-[11px] rounded-full">
+              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[#C62828] text-white font-heading font-bold text-[11px] rounded-full">
                 {totalCount}
               </span>
             </button>
@@ -116,7 +116,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
           />
 
           <div className="fixed inset-y-0 left-0 max-w-full flex">
-            <div className="w-[85vw] max-w-xs bg-white text-[#1A1A1A] shadow-2xl rounded-r-lg overflow-hidden flex flex-col justify-between">
+            <div className="w-[85vw] max-w-xs bg-[#F9F6F0] text-[#1A1A1A] shadow-2xl rounded-r-lg overflow-hidden flex flex-col justify-between">
               <div>
                 {/* Mobile Drawer Header */}
                 <div className="px-6 py-5 border-b border-[#E5E5E5] flex items-center justify-between">
@@ -146,12 +146,12 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
                         onClick={() => handleNavClick(link.path)}
                         className={`w-full min-h-[48px] px-4 flex items-center justify-between font-heading font-medium text-sm tracking-[0.1em] uppercase text-left rounded-md transition-colors ${
                           isActive
-                            ? 'bg-[#F7F4EE] text-[#1A1A1A] font-bold border-l-2 border-[#C2A77A]'
+                            ? 'bg-[#F7F4EE] text-[#1A1A1A] font-bold border-l-2 border-[#C62828]'
                             : 'text-[#1A1A1A] hover:bg-neutral-50'
                         }`}
                       >
                         <span>{link.label}</span>
-                        <ArrowRight className="w-4 h-4 text-[#C2A77A]" />
+                        <ArrowRight className="w-4 h-4 text-[#C62828]" />
                       </button>
                     );
                   })}

@@ -3,12 +3,12 @@ import { ShieldAlert, Video, MessageCircle, AlertCircle } from 'lucide-react';
 
 export function ReturnsPage() {
   return (
-    <div className="bg-white min-h-[100dvh] py-12 sm:py-16">
+    <div className="bg-[#F9F6F0] min-h-[100dvh] py-12 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
         <div className="border-b border-[#E5E5E5] pb-6 mb-8 text-center sm:text-left">
-          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C2A77A] mb-1">
+          <div className="text-xs font-heading font-bold uppercase tracking-[0.15em] text-[#C62828] mb-1">
             CUSTOMER CARE
           </div>
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
@@ -20,7 +20,7 @@ export function ReturnsPage() {
         </div>
 
         {/* Intro */}
-        <div className="p-4 bg-[#F7F4EE] border border-[#C2A77A]/40 mb-8 text-xs sm:text-sm font-body text-[#1A1A1A] leading-relaxed">
+        <div className="p-4 bg-[#F7F4EE] border border-[#C62828]/40 mb-8 text-xs sm:text-sm font-body text-[#1A1A1A] leading-relaxed">
           At <span className="font-bold">Yusr Collection</span>, every single piece is custom-printed specifically for you (<span className="font-semibold">Made-to-Order</span>). Because of this, we follow a strict but fair policy aligned with our printing partners (Qikink).
         </div>
 

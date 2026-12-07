@@ -227,7 +227,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           contact: formData.phone,
           email: formData.email || '',
         },
-        theme: { color: '#C2A77A' },
+        theme: { color: '#C62828' },
         handler: async function (response: {
           razorpay_payment_id: string;
           razorpay_order_id: string;
@@ -362,7 +362,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   setIsCheckingOut(false);
                   closeCart();
                 }}
-                className="w-full min-h-[44px] py-3 bg-[#C2A77A] text-[#111111] font-heading font-bold text-sm uppercase tracking-wide rounded-md"
+                className="w-full min-h-[44px] py-3 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm uppercase tracking-wide rounded-md transition-colors"
               >
                 Continue Shopping
               </button>
@@ -389,7 +389,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   placeholder="e.g. Zaid Khan"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                  className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                 />
               </div>
 
@@ -402,7 +402,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                    className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                   />
                 </div>
                 <div>
@@ -412,7 +412,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     placeholder="name@email.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                    className="w-full min-h-[44px] px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                   />
                 </div>
               </div>
@@ -425,7 +425,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   placeholder="House/Flat No., Building, Street Name"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                  className="w-full px-3.5 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                 />
               </div>
 
@@ -438,7 +438,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     placeholder="Mumbai"
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                   />
                 </div>
                 <div>
@@ -449,7 +449,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     placeholder="MH"
                     value={formData.state}
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                   />
                 </div>
                 <div>
@@ -460,7 +460,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     placeholder="400001"
                     value={formData.pincode}
                     onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
-                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C2A77A]"
+                    className="w-full min-h-[44px] px-3 py-2 border border-[#E5E5E5] text-sm rounded-md focus:outline-none focus:border-[#C62828]"
                   />
                 </div>
               </div>
@@ -472,7 +472,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   <label
                     className={`flex flex-col p-3 border cursor-pointer rounded-md transition-all ${
                       formData.paymentMethod === 'prepaid'
-                        ? 'border-[#C2A77A] bg-[#F7F4EE]'
+                        ? 'border-[#C62828] bg-[#F7F4EE]'
                         : 'border-[#E5E5E5]'
                     }`}
                   >
@@ -483,7 +483,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         value="prepaid"
                         checked={formData.paymentMethod === 'prepaid'}
                         onChange={() => setFormData({ ...formData, paymentMethod: 'prepaid' })}
-                        className="accent-[#C2A77A]"
+                        className="accent-[#C62828]"
                       />
                       <span className="font-heading font-bold text-xs uppercase">UPI / Prepaid</span>
                     </div>
@@ -496,7 +496,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   <label
                     className={`flex flex-col p-3 border cursor-pointer rounded-md transition-all ${
                       formData.paymentMethod === 'cod'
-                        ? 'border-[#C2A77A] bg-[#F7F4EE]'
+                        ? 'border-[#C62828] bg-[#F7F4EE]'
                         : 'border-[#E5E5E5]'
                     }`}
                   >
@@ -507,7 +507,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         value="cod"
                         checked={formData.paymentMethod === 'cod'}
                         onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
-                        className="accent-[#C2A77A]"
+                        className="accent-[#C62828]"
                       />
                       <span className="font-heading font-bold text-xs uppercase">COD</span>
                     </div>
@@ -547,7 +547,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               <button
                 type="submit"
                 disabled={placingOrder}
-                className="w-full min-h-[48px] py-3.5 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-sm uppercase tracking-wide rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
+                className="w-full min-h-[48px] py-3.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm uppercase tracking-wide rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
               >
                 <span>{placingOrder ? 'SAVING ORDER…' : 'CONFIRM & PLACE ORDER'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -568,7 +568,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               </p>
               <button
                 onClick={closeCart}
-                className="min-h-[44px] px-6 py-2.5 bg-[#1A1A1A] text-white font-heading font-semibold text-xs uppercase tracking-wide rounded-md"
+                className="min-h-[44px] px-6 py-2.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-semibold text-xs uppercase tracking-wide rounded-md transition-colors"
               >
                 Explore Collection
               </button>
@@ -667,7 +667,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                     trackGa4BeginCheckout(pixelLines, subtotal);
                     setIsCheckingOut(true);
                   }}
-                  className="w-full min-h-[48px] py-3.5 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-sm tracking-[0.05em] rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full min-h-[48px] py-3.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm tracking-[0.05em] rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <span>Buy Now</span>
                   <ArrowRight className="w-4 h-4" />
