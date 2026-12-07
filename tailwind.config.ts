@@ -21,6 +21,7 @@ const config: Config = {
         heading: ['Montserrat', 'sans-serif'],
         body: ['DM Sans', 'sans-serif'],
         bodoni: ['Bodoni Moda', 'serif'],
+        redaction: ['Redaction 10', 'serif'],
       },
       letterSpacing: {
         'tightest': '-0.02em',

@@ -4,6 +4,7 @@
   --font-heading: 'Montserrat', sans-serif;
   --font-body: 'DM Sans', sans-serif;
   --font-bodoni: 'Bodoni Moda', serif;
+  --font-redaction: 'Redaction 10', serif;
 
   --color-sand: #C2A77A;
   --color-sand-hover: #B39665;
@@ -38,14 +39,15 @@ html, body {
 
 /* Typography Presets aligned with Yusr Collection Design System.
    Headings default to Montserrat, but any element explicitly given an
-   alternative display face (e.g. .font-bodoni) is excluded so its utility wins. */
-h1:not(.font-bodoni),
-h2:not(.font-bodoni),
-h3:not(.font-bodoni),
-h4:not(.font-bodoni),
-h5:not(.font-bodoni),
-h6:not(.font-bodoni),
-.font-heading:not(.font-bodoni) {
+   alternative display face (e.g. .font-bodoni or .font-redaction) is excluded
+   so its utility wins. */
+h1:not(.font-bodoni):not(.font-redaction),
+h2:not(.font-bodoni):not(.font-redaction),
+h3:not(.font-bodoni):not(.font-redaction),
+h4:not(.font-bodoni):not(.font-redaction),
+h5:not(.font-bodoni):not(.font-redaction),
+h6:not(.font-bodoni):not(.font-redaction),
+.font-heading:not(.font-bodoni):not(.font-redaction) {
   font-family: 'Montserrat', sans-serif;
   font-style: normal !important;
   text-decoration: none !important;

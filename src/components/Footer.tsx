@@ -34,7 +34,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <ShieldCheck className="w-4 h-4 text-[#C2A77A]" />
             </div>
             <div>
-              <h4 className="font-bodoni font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
+              <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
                 Premium Fabrics
               </h4>
               <p className="text-xs text-[#666666] mt-0.5 leading-relaxed">
@@ -48,7 +48,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <Truck className="w-4 h-4 text-[#C2A77A]" />
             </div>
             <div>
-              <h4 className="font-bodoni font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
+              <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
                 Made-to-Order Ethics
               </h4>
               <p className="text-xs text-[#666666] mt-0.5 leading-relaxed">
@@ -62,7 +62,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <RefreshCw className="w-4 h-4 text-[#C2A77A]" />
             </div>
             <div>
-              <h4 className="font-bodoni font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
+              <h4 className="font-redaction font-bold text-xs uppercase tracking-wide text-[#1A1A1A]">
                 Size Exchange Guaranteed
               </h4>
               <p className="text-xs text-[#666666] mt-0.5 leading-relaxed">

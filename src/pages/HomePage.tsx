@@ -57,7 +57,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
             <span className="text-xs font-heading font-bold tracking-[0.1em] uppercase text-[#C2A77A] block mb-1">
               CURATED DROPS
             </span>
-            <h2 className="font-bodoni font-bold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
+            <h2 className="font-redaction font-bold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
               FEATURED COLLECTION
             </h2>
           </div>
@@ -143,7 +143,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
           <span className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-[#C2A77A] block mb-3">
             OUR PHILOSOPHY
           </span>
-          <h2 className="font-bodoni font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
+          <h2 className="font-redaction font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
             "ROOTED IN FAITH. <br />
             BUILT ON STRUGGLES."
           </h2>
