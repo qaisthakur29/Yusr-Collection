@@ -20,6 +20,8 @@ const config: Config = {
       fontFamily: {
         heading: ['Montserrat', 'sans-serif'],
         body: ['DM Sans', 'sans-serif'],
+        // Editorial serif used for magazine-style display headings.
+        serif: ['"Times New Roman"', 'Times', 'Georgia', 'serif'],
       },
       letterSpacing: {
         'tightest': '-0.02em',
