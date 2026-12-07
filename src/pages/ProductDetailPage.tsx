@@ -231,16 +231,16 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
             {/* Quality Seals */}
             <div className="grid grid-cols-3 gap-3 p-4 bg-[#FBFBFB] border border-[#E5E5E5] rounded-lg text-center text-xs">
               <div>
-                <span className="block font-heading font-semibold text-[#1A1A1A]">240 GSM</span>
-                <span className="text-[11px] text-[#666666]">Heavy cotton</span>
+                <span className="block font-heading font-semibold text-sm text-[#1A1A1A]">240 GSM</span>
+                <span className="text-xs text-[#666666]">Heavy cotton</span>
               </div>
               <div className="border-x border-[#E5E5E5]">
-                <span className="block font-heading font-semibold text-[#1A1A1A]">Pre-shrunk</span>
-                <span className="text-[11px] text-[#666666]">Zero distortion</span>
+                <span className="block font-heading font-semibold text-sm text-[#1A1A1A]">Pre-shrunk</span>
+                <span className="text-xs text-[#666666]">Zero distortion</span>
               </div>
               <div>
-                <span className="block font-heading font-semibold text-[#1A1A1A]">DTF print</span>
-                <span className="text-[11px] text-[#666666]">Fade resistant</span>
+                <span className="block font-heading font-semibold text-sm text-[#1A1A1A]">DTF print</span>
+                <span className="text-xs text-[#666666]">Fade resistant</span>
               </div>
             </div>
           </div>
