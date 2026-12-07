@@ -57,7 +57,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
               e.preventDefault();
               onNavigate('/shop');
             }}
-            className="min-h-[48px] px-10 sm:px-14 py-3.5 sm:py-4 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-editorial font-bold text-sm tracking-[0.08em] uppercase rounded-md transition-all shadow-xl hover:shadow-2xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.99]"
+            className="min-h-[48px] px-10 sm:px-14 py-3.5 sm:py-4 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-sm tracking-[0.08em] uppercase rounded-md transition-all shadow-xl hover:shadow-2xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.99]"
           >
             <span>SHOP NOW</span>
             <ArrowRight className="w-4 h-4 text-[#111111]" />
@@ -71,10 +71,10 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
         {/* Section Title Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-[#E5E5E5] gap-4">
           <div>
-            <span className="text-xs font-editorial font-bold tracking-[0.1em] uppercase text-[#C2A77A] block mb-1">
+            <span className="text-xs font-heading font-bold tracking-[0.1em] uppercase text-[#C2A77A] block mb-1">
               CURATED DROPS
             </span>
-            <h2 className="font-editorial font-bold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
+            <h2 className="font-bodoni font-bold text-2xl sm:text-3xl uppercase tracking-tight text-[#1A1A1A]">
               FEATURED COLLECTION
             </h2>
           </div>
@@ -160,7 +160,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
           <span className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-[#C2A77A] block mb-3">
             OUR PHILOSOPHY
           </span>
-          <h2 className="font-editorial font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
+          <h2 className="font-bodoni font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
             "ROOTED IN FAITH. <br />
             BUILT ON STRUGGLES."
           </h2>

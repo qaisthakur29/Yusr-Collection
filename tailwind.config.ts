@@ -20,7 +20,7 @@ const config: Config = {
       fontFamily: {
         heading: ['Montserrat', 'sans-serif'],
         body: ['DM Sans', 'sans-serif'],
-        editorial: ['Times New Roman', 'serif'],
+        bodoni: ['Bodoni Moda', 'serif'],
       },
       letterSpacing: {
         'tightest': '-0.02em',

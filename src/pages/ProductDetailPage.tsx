@@ -234,10 +234,10 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
 
             {/* Title & Tagline */}
             <div>
-              <span className="text-[11px] font-editorial font-semibold text-[#C2A77A] tracking-[0.12em] block mb-2">
+              <span className="text-[11px] font-heading font-semibold text-[#C2A77A] tracking-[0.12em] block mb-2">
                 {product.tag || 'Yusr Original Drop'}
               </span>
-              <h1 className="font-editorial font-medium text-xl sm:text-2xl tracking-[-0.01em] text-[#1A1A1A] leading-snug">
+              <h1 className="font-heading font-medium text-xl sm:text-2xl tracking-[-0.01em] text-[#1A1A1A] leading-snug">
                 {product.name}
               </h1>
               {product.subname && (

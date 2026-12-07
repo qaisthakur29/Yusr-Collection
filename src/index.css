@@ -3,6 +3,7 @@
 @theme {
   --font-heading: 'Montserrat', sans-serif;
   --font-body: 'DM Sans', sans-serif;
+  --font-bodoni: 'Bodoni Moda', serif;
 
   --color-sand: #C2A77A;
   --color-sand-hover: #B39665;
@@ -35,8 +36,16 @@ html, body {
   min-height: 100dvh;
 }
 
-/* Typography Presets aligned with Yusr Collection Design System */
-h1, h2, h3, h4, h5, h6, .font-heading {
+/* Typography Presets aligned with Yusr Collection Design System.
+   Headings default to Montserrat, but any element explicitly given an
+   alternative display face (e.g. .font-bodoni) is excluded so its utility wins. */
+h1:not(.font-bodoni),
+h2:not(.font-bodoni),
+h3:not(.font-bodoni),
+h4:not(.font-bodoni),
+h5:not(.font-bodoni),
+h6:not(.font-bodoni),
+.font-heading:not(.font-bodoni) {
   font-family: 'Montserrat', sans-serif;
   font-style: normal !important;
   text-decoration: none !important;
