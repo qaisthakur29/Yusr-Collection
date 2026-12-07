@@ -46,7 +46,7 @@ export function ProductCardImage({ product, children }: ProductCardImageProps) {
 
   return (
     <div
-      className="relative w-full aspect-[4/5] overflow-hidden rounded-lg bg-[#F8F8F8] group"
+      className="relative w-full aspect-[4/5] overflow-hidden rounded-lg bg-transparent group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -64,7 +64,7 @@ export function ProductCardImage({ product, children }: ProductCardImageProps) {
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className={`w-full h-full object-cover transition-transform duration-300 ease-out ${
+              className={`w-full h-full object-cover mix-blend-multiply transition-transform duration-300 ease-out ${
                 isHovered ? 'scale-105' : 'scale-100'
               }`}
             />
@@ -102,7 +102,7 @@ export function ProductCardImage({ product, children }: ProductCardImageProps) {
         </>
       )}
 
-      {/* Badge & Quick Add Button (Rendered normally, no overlay blocking) */}
+      {/* Badge (e.g. New Arrival / Bestseller) rendered above the image */}
       {children}
     </div>
   );
