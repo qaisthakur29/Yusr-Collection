@@ -99,6 +99,17 @@ export function CartDrawer() {
     quantity: item.quantity,
   }));
 
+  // Persisted alongside the order so the admin panel can show exactly what was
+  // bought — product, chosen size, and quantity. The size only exists here (it
+  // is picked in the UI), so it must travel with the request.
+  const orderItems = items.map((item) => ({
+    id: item.product.id,
+    name: item.product.name,
+    size: item.size,
+    quantity: item.quantity,
+    price: item.product.price,
+  }));
+
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.address || !formData.pincode) {
@@ -161,6 +172,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           total_amount: orderTotal,
           status: 'Pending',
           payment_method: 'COD',
+          items: orderItems,
         });
 
         if (insertError) {
@@ -185,7 +197,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
       // writes the Pending order the payment is later verified against.
       const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
         body: {
-          items: items.map((item) => ({ id: item.product.id, quantity: item.quantity })),
+          items: items.map((item) => ({ id: item.product.id, quantity: item.quantity, size: item.size })),
           customer_name: formData.name.trim(),
           phone: formData.phone.trim(),
           email: formData.email.trim(),

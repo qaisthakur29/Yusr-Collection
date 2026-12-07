@@ -67,6 +67,9 @@ const PREPAID_DISCOUNT_RUPEES = 50;
 interface CartItem {
   id: string;
   quantity: number;
+  // The chosen size is display-only metadata: it never affects the price, so it
+  // is stored verbatim (bounded) rather than validated against the catalogue.
+  size: string | null;
 }
 
 /** Validates the client cart, or returns null when it is malformed. */
@@ -77,14 +80,16 @@ function parseItems(value: unknown): CartItem[] | null {
 
   const items: CartItem[] = [];
   for (const raw of value) {
-    const entry = raw as { id?: unknown; quantity?: unknown } | null;
+    const entry = raw as { id?: unknown; quantity?: unknown; size?: unknown } | null;
     const id = typeof entry?.id === 'string' ? entry.id.trim() : '';
     const quantity = Number(entry?.quantity);
+    const size =
+      typeof entry?.size === 'string' && entry.size.trim() ? entry.size.trim().slice(0, 8) : null;
 
     if (!id || id.length > 64) return null;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY_PER_ITEM) return null;
 
-    items.push({ id, quantity });
+    items.push({ id, quantity, size });
   }
   return items;
 }
@@ -132,7 +137,7 @@ Deno.serve(async (req) => {
     const ids = [...new Set(items.map((item) => item.id))];
     const { data: rows, error: priceError } = await admin
       .from('products')
-      .select('id, price')
+      .select('id, price, name')
       .in('id', ids);
 
     if (priceError) {
@@ -142,6 +147,9 @@ Deno.serve(async (req) => {
 
     const priceById = new Map<string, number>(
       (rows ?? []).map((row) => [row.id as string, Number(row.price)]),
+    );
+    const nameById = new Map<string, string>(
+      (rows ?? []).map((row) => [row.id as string, String(row.name)]),
     );
     // An unknown id means the cart references a product that no longer exists.
     // Refuse rather than silently charge for a partial basket.
@@ -157,6 +165,16 @@ Deno.serve(async (req) => {
       }
       itemsTotal += Math.round(price as number) * item.quantity;
     }
+
+    // Line items for the admin panel. Names and prices come from the catalogue
+    // (not the client); only the size is taken from the request.
+    const orderItems = items.map((item) => ({
+      id: item.id,
+      name: nameById.get(item.id) ?? null,
+      size: item.size,
+      quantity: item.quantity,
+      price: priceById.get(item.id) ?? null,
+    }));
 
     const amountRupees = Math.max(0, itemsTotal - PREPAID_DISCOUNT_RUPEES);
     if (amountRupees < MIN_RUPEES) {
@@ -211,6 +229,7 @@ Deno.serve(async (req) => {
           status: 'Pending',
           payment_method: 'Prepaid',
           razorpay_order_id: data.id,
+          items: orderItems,
         })
         .select('order_number')
         .single();

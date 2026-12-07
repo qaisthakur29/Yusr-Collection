@@ -22,6 +22,14 @@ type AdminProduct = {
   is_active: boolean;
 };
 
+type AdminOrderItem = {
+  id?: string;
+  name?: string | null;
+  size?: string | null;
+  quantity?: number | null;
+  price?: number | null;
+};
+
 type AdminOrder = {
   id: string;
   order_number: string | null;
@@ -34,6 +42,7 @@ type AdminOrder = {
   payment_method: string | null;
   razorpay_payment_id: string | null;
   tracking_url: string | null;
+  items: AdminOrderItem[] | null;
   created_at: string;
 };
 
@@ -719,6 +728,31 @@ export function AdminPage() {
               <Detail label="Status" value={selectedOrder.status} />
               <Detail label="Tracking URL" value={selectedOrder.tracking_url} />
               <Detail label="Razorpay Payment ID" value={selectedOrder.razorpay_payment_id} />
+            </div>
+
+            {/* Line items: what was ordered, with the size chosen at checkout. */}
+            <div className="px-4 pb-4">
+              <div className="text-[11px] font-bold uppercase text-gray-500 mb-2">Items</div>
+              {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                <ul className="space-y-2">
+                  {selectedOrder.items.map((line, index) => (
+                    <li
+                      key={line.id ?? index}
+                      className="border border-[#E5E5E5] px-3 py-2"
+                    >
+                      <div className="text-sm text-[#1A1A1A]">
+                        {line.name ?? 'Product'} - Size: {line.size ?? '—'} | Qty:{' '}
+                        {line.quantity ?? '—'}
+                      </div>
+                      {typeof line.price === 'number' && (
+                        <div className="text-xs text-gray-500">₹{line.price} each</div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-gray-500">No item details recorded for this order.</p>
+              )}
             </div>
 
             <div className="px-4 pb-4 space-y-2">
