@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Product, fetchProductsFromDB } from '../data/products';
 import { optimizeImage } from '../lib/image';
 import { ProductCardImage } from '../components/ProductCardImage';
@@ -29,7 +29,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
     <div className="flex flex-col min-h-[100dvh] bg-white">
       {/* 1. HERO SECTION BANNER */}
       {/* Anchored with object-top and responsive height (h-[60vh] md:h-[80vh]) to prevent top logo cropping */}
-      <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] min-h-[420px] max-h-[850px] bg-[#121212] overflow-hidden flex flex-col justify-end">
+      <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] min-h-[420px] max-h-[850px] bg-[#121212] overflow-hidden">
         {/* The page's single H1. The hero is artwork with no headline of its own,
             so the brand value proposition lives here as the page heading. */}
         <h1 className="sr-only">Premium Islamic Streetwear for the Believers</h1>
@@ -46,23 +46,6 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
           referrerPolicy="no-referrer"
         />
 
-        {/* Subtle bottom gradient to gracefully elevate the CTA button without cutting artwork */}
-        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
-
-        {/* ONLY KEEP THE SHOP NOW BUTTON - Beautifully centered */}
-        <div className="relative z-10 w-full pb-10 sm:pb-12 md:pb-16 flex justify-center px-4">
-          <a
-            href="/shop"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/shop');
-            }}
-            className="min-h-[48px] px-10 sm:px-14 py-3.5 sm:py-4 bg-[#C2A77A] hover:bg-[#B39665] text-[#111111] font-heading font-bold text-sm tracking-[0.08em] uppercase rounded-md transition-all shadow-xl hover:shadow-2xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.99]"
-          >
-            <span>SHOP NOW</span>
-            <ArrowRight className="w-4 h-4 text-[#111111]" />
-          </a>
-        </div>
       </section>
 
       {/* 2. FEATURED COLLECTION SECTION (2 cols mobile, 4 cols desktop) */}
