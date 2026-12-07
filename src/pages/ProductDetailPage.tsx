@@ -204,12 +204,12 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
 
             {/* Thumbnail Selectors if multiple images exist */}
             {galleryImages.length > 0 && (
-              <div className="flex items-center gap-3 overflow-x-auto">
+              <div className="flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
                 {images.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveImage(img)}
-                    className={`relative w-20 h-24 border overflow-hidden rounded-md transition-all ${
+                    className={`relative w-16 h-16 shrink-0 border overflow-hidden rounded-md transition-all ${
                       activeImage === img
                         ? 'border-[#1A1A1A] ring-1 ring-[#1A1A1A]'
                         : 'border-[#E5E5E5] opacity-70 hover:opacity-100'
@@ -220,7 +220,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
                       alt={buildProductAlt(product, `view ${idx + 1}`)}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover aspect-square rounded-sm"
                       referrerPolicy="no-referrer"
                     />
                   </button>
