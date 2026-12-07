@@ -183,7 +183,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
           
           {/* Left Column: Image Gallery */}
           <div className="space-y-4">
-            <div className="relative aspect-[4/5] w-full bg-[#F5F5F5] border border-[#E5E5E5] overflow-hidden">
+            <div className="relative aspect-[4/5] w-full max-w-[85%] sm:max-w-none mx-auto bg-[#F5F5F5] border border-[#E5E5E5] overflow-hidden">
               {/* The product hero is this page's LCP element, so unlike the
                   below-the-fold gallery images it must load eagerly. */}
               <img
