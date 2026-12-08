@@ -101,7 +101,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
                 onClick={() => setSelectedCategory(cat)}
                 className={`min-h-[40px] px-4 py-2 text-xs font-heading font-semibold uppercase tracking-wider rounded-md transition-colors whitespace-nowrap ${
                   selectedCategory === cat
-                    ? 'bg-[#1A1A1A] text-white shadow-xs'
+                    ? 'bg-[#C62828] text-white shadow-xs'
                     : 'bg-white text-[#666666] border border-[#E5E5E5] hover:text-[#1A1A1A]'
                 }`}
               >
@@ -116,7 +116,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ProductSort)}
-              className="min-h-[40px] px-3 py-1.5 border border-[#E5E5E5] bg-white text-xs font-heading font-semibold uppercase rounded-md text-[#1A1A1A] focus:outline-none focus:border-[#C62828]"
+              className="min-h-[40px] px-3 py-1.5 border border-[#E5E5E5] bg-white text-xs font-heading font-semibold uppercase rounded-md text-[#1A1A1A] transition-colors cursor-pointer hover:border-[#C62828] focus:outline-none focus:border-[#C62828] focus:ring-1 focus:ring-[#C62828]"
             >
               <option value="featured">Featured Drop</option>
               <option value="price-asc">Price: Low to High</option>
