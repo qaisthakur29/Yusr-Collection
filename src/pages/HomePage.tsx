@@ -35,7 +35,7 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
         <h1 className="sr-only">Premium Islamic Streetwear for the Believers</h1>
         {/* Full Banner Image with object-top guarantee */}
         <img
-          src={optimizeImage('/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.jpg', 1600)}
+          src={optimizeImage('/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.png', 1600)}
           alt="Yusr Collection — premium Islamic streetwear oversized tees"
           loading="eager"
           decoding="async"

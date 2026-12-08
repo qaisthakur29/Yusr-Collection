@@ -23,7 +23,7 @@ export const DEFAULT_DESCRIPTION =
   'Rooted in Faith. Built on Struggles. Premium, heavyweight 240 GSM modest streetwear crafted for the believers.';
 
 // Used as the social preview image for pages that have no image of their own.
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.jpg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.png`;
 
 export interface PageSeo {
   title: string;

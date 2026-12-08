@@ -13,7 +13,7 @@ const SITE_URL = 'https://yusrcollection.store';
 // Brand strings shared by the sitemap and the prerendered product pages. Kept in
 // sync by hand with src/lib/seo.ts, which owns the same values at runtime.
 const SITE_NAME = 'YUSR COLLECTION';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.jpg`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.png`;
 
 // Public path-based routes from App.tsx. '/' is deliberately omitted: the plugin
 // already picks it up from dist/index.html, and listing it again would write a
