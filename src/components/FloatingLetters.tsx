@@ -1,14 +1,18 @@
 import { useMemo, type CSSProperties } from 'react';
 
-// Riff on the brand: the YŪSR glyphs, the Arabic letters of "الحمد" (al-ḥamd)
-// and a star accent — scattered as a faint streetwear texture.
-const CHARS = ['Y', 'U', 'S', 'R', 'ا', 'ل', 'ح', 'م', 'د', '✦'];
+// Arabic-only texture: dhikr phrases plus single letters of "الحمد" / "راج" and
+// a star accent, scattered faintly for an Islamic streetwear feel.
+const CHARS = ['الحمد لله', 'سبحان الله', 'الله أكبر', 'رجال الفجر', 'ا', 'ل', 'ح', 'م', 'د', 'ر', 'ج', '✦'];
 
-const COUNT = 28;
-const MIN_SIZE_REM = 2.25; // text-4xl
-const MAX_SIZE_REM = 8; // text-9xl
-const MIN_OPACITY = 0.05;
-const MAX_OPACITY = 0.1;
+const COUNT = 45;
+const MIN_SIZE_REM = 1.875; // text-3xl
+const MAX_SIZE_REM = 6; // text-8xl
+const MIN_OPACITY = 0.03;
+const MAX_OPACITY = 0.08;
+
+// Discrete tilts (matching rotate-12 / -rotate-12 / rotate-45) so the field
+// reads as deliberately placed rather than uniformly jittered.
+const ROTATIONS = [-45, -12, 12, 45];
 
 interface FloatingLetter {
   char: string;
@@ -26,7 +30,7 @@ function rand(min: number, max: number): number {
 
 function buildLetters(): FloatingLetter[] {
   return Array.from({ length: COUNT }, () => {
-    const duration = rand(10, 25); // seconds
+    const duration = rand(10, 30); // seconds
     // A negative delay drops each letter into the middle of its cycle, so they
     // start out of sync instead of all rising together on first paint.
     const delay = -rand(0, duration);
@@ -36,14 +40,14 @@ function buildLetters(): FloatingLetter[] {
       left: `${rand(5, 95)}%`,
       fontSize: `${rand(MIN_SIZE_REM, MAX_SIZE_REM)}rem`,
       opacity: rand(MIN_OPACITY, MAX_OPACITY),
-      rotation: `${rand(-18, 18)}deg`,
+      rotation: `${ROTATIONS[Math.floor(Math.random() * ROTATIONS.length)]}deg`,
       animation: `float-random ${duration.toFixed(1)}s ease-in-out ${delay.toFixed(1)}s infinite`,
     };
   });
 }
 
 /**
- * Decorative, non-interactive field of floating brand letters.
+ * Decorative, non-interactive field of floating Arabic text.
  *
  * Fixed across the whole viewport so it sits behind every route. Each glyph
  * keeps its own resting tilt via the `--rot` variable, which the `float-random`
@@ -62,7 +66,7 @@ export function FloatingLetters() {
       {letters.map((letter, index) => (
         <span
           key={index}
-          className="absolute font-heading text-[#C62828] will-change-transform"
+          className="absolute font-heading text-[#800020] will-change-transform"
           style={
             {
               top: letter.top,
