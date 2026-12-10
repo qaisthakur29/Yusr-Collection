@@ -122,3 +122,24 @@ p, span, div, a, li, input, textarea, select {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Floating brand letters (FloatingLetters.tsx). Each letter keeps its own
+   resting tilt through the --rot custom property, so the drift can add a little
+   extra spin without discarding the base angle. */
+@keyframes float-random {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -22px, 0) rotate(calc(var(--rot, 0deg) + 10deg));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*='float-random'] {
+    animation: none !important;
+  }
+}
