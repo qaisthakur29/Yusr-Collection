@@ -48,17 +48,6 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
 
       </section>
 
-      {/* Decorative arabic-pattern strip. mix-blend-multiply drops the artwork's
-          white background against the cream page so only the maroon pattern shows. */}
-      <img
-        src={optimizeImage('/assets/aistudio/arabic-pattern.png', 2000)}
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        className="w-full h-16 object-cover mix-blend-multiply select-none pointer-events-none"
-      />
-
       {/* 2. FEATURED COLLECTION SECTION (2 cols mobile, 4 cols desktop) */}
       <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         

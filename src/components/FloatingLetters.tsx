@@ -65,7 +65,7 @@ export function FloatingLetters() {
         <div key={index} className="flex items-center justify-center">
           {cell && (
             <span
-              className="pointer-events-none select-none will-change-transform text-[#800020] opacity-[0.04]"
+              className="pointer-events-none select-none will-change-transform text-[#5E1914] opacity-[0.08]"
               style={
                 {
                   fontSize: cell.fontSize,
