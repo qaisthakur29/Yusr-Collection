@@ -10,7 +10,7 @@
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 // Internal alert recipient; never customer-facing, so it is fixed here.
-const NOTIFY_TO = 'yusrcollections@gmail.com';
+const NOTIFY_TO = 'yusrrcollections@gmail.com';
 // Sender must belong to the domain verified in Resend.
 const DEFAULT_FROM = 'Yusr Collection <orders@yusrcollection.store>';
 
