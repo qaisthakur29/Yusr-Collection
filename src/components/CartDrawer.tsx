@@ -690,6 +690,10 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               {/* Order Summary box */}
               <div className="p-4 bg-[#F9F9F9] border border-[#E5E5E5] rounded-md space-y-2.5 font-body">
                 <div className="flex justify-between gap-3">
+                  <span className="text-[15px] font-semibold text-neutral-900">Total Quantity</span>
+                  <span className="text-base font-bold tabular-nums">{totalQuantity}</span>
+                </div>
+                <div className="flex justify-between gap-3">
                   <span className="text-[15px] font-semibold text-neutral-900">Items Total</span>
                   <span className="text-base font-bold tabular-nums">₹{subtotal}</span>
                 </div>
