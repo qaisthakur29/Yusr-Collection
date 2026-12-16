@@ -293,7 +293,7 @@ export function CartDrawer() {
         : orderTotal;
       const paymentDetails = isPrepaid
         ? `💳 *Payment:* Prepaid (UPI / Card - ₹${PREPAID_DISCOUNT} Off)\n💰 *Total:* ₹${confirmedTotal}`
-        : `💳 *Payment:* COD (Partial Advance)\n💰 *Total:* ₹${confirmedTotal} | *Advance Paid:* ₹${paymentSummary.advance_paid ?? COD_ADVANCE} | *COD Balance:* ₹${paymentSummary.cod_remaining ?? codRemaining}`;
+        : `💳 *Payment:* COD (Partial Advance 200)\n💰 *Total:* ₹${confirmedTotal} | *Advance Paid:* ₹${paymentSummary.advance_paid ?? COD_ADVANCE} | *COD Balance:* ₹${paymentSummary.cod_remaining ?? codRemaining}`;
       const msg = `Salam! I would like to place an order on Yusr Collection:
 
 📦 *Order ID:* ${orderNumber}
