@@ -60,6 +60,14 @@ export function CartDrawer() {
   const closeCartRef = useRef(closeCart);
   closeCartRef.current = closeCart;
   const cartEntryPushed = useRef(false);
+  // The checkout step claims a second history entry, so a back gesture steps
+  // back to the items list instead of leaving the site. Both flags are cleared
+  // on close so a later back press is never swallowed by a stale entry.
+  const checkoutEntryPushed = useRef(false);
+  // Mirrors the step so the popstate handler (subscribed once per open) can read
+  // the current view without re-subscribing on every step change.
+  const isCheckingOutRef = useRef(false);
+  isCheckingOutRef.current = isCheckingOut;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -75,6 +83,14 @@ export function CartDrawer() {
     }
 
     const handlePopState = () => {
+      // Back from the Address/Payment step returns to the items list rather than
+      // closing the drawer, so checkout cannot be left half-open by accident.
+      if (isCheckingOutRef.current) {
+        checkoutEntryPushed.current = false;
+        setIsCheckingOut(false);
+        return;
+      }
+
       // The entry has been consumed, so the cleanup below must not pop again.
       cartEntryPushed.current = false;
       closeCartRef.current();
@@ -84,15 +100,31 @@ export function CartDrawer() {
     return () => {
       window.removeEventListener('popstate', handlePopState);
 
-      // Closed from the UI rather than by the gesture, so our entry is still on
-      // the stack — drop it, otherwise the customer's next back press would be
-      // swallowed. Guarded on the state we set, so this can never undo a real
-      // navigation that happened while the drawer was open.
-      if (cartEntryPushed.current && window.history.state?.isCartOpen) {
-        cartEntryPushed.current = false;
-        window.history.back();
+      // Closed from the UI rather than by the gesture, so our entries are still
+      // on the stack — drop every one we own, otherwise the customer's next back
+      // press would be swallowed. Guarded on the state we set, so this can never
+      // undo a real navigation that happened while the drawer was open.
+      let ownedEntries = 0;
+      if (checkoutEntryPushed.current) ownedEntries += 1;
+      if (cartEntryPushed.current) ownedEntries += 1;
+      checkoutEntryPushed.current = false;
+      cartEntryPushed.current = false;
+      if (ownedEntries > 0 && window.history.state?.isCartOpen) {
+        window.history.go(-ownedEntries);
       }
     };
+  }, [isOpen]);
+
+  // A closed drawer must always re-open on the items list: leaving the checkout
+  // step live here is what made "Add to Cart" jump straight to the Address form
+  // while quietly bumping the quantity. Clearing the partial form and any error
+  // also means each visit starts clean.
+  useEffect(() => {
+    if (isOpen) return;
+    setIsCheckingOut(false);
+    setCheckoutError(null);
+    setOrderSuccess(false);
+    setPlacingOrder(false);
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -109,6 +141,32 @@ export function CartDrawer() {
     price: item.product.price,
     quantity: item.quantity,
   }));
+
+  // Moving into checkout claims a second history entry so the back gesture
+  // returns to the items list. Without it, back would close the whole drawer.
+  const enterCheckout = () => {
+    trackInitiateCheckout(pixelLines, subtotal);
+    trackGa4BeginCheckout(pixelLines, subtotal);
+    setIsCheckingOut(true);
+    try {
+      window.history.pushState({ ...window.history.state, isCheckoutStep: true }, '');
+      checkoutEntryPushed.current = true;
+    } catch {
+      // History unavailable: the step still changes, only the back gesture is lost.
+    }
+  };
+
+  // Returns to the items list and consumes the checkout history entry, so the
+  // customer's next back press closes the drawer as expected.
+  const exitCheckout = () => {
+    if (checkoutEntryPushed.current) {
+      checkoutEntryPushed.current = false;
+      // The popstate handler flips the step, keeping the stack in sync.
+      window.history.back();
+      return;
+    }
+    setIsCheckingOut(false);
+  };
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,7 +443,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                 <h3 className="font-heading font-bold text-sm uppercase tracking-wide">Shipping & Contact</h3>
                 <button
                   type="button"
-                  onClick={() => setIsCheckingOut(false)}
+                  onClick={exitCheckout}
                   className="text-xs text-[#666666] underline hover:text-[#1A1A1A]"
                 >
                   Back to items
@@ -505,6 +563,18 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                       ₹100 OFF auto-applied
                     </span>
                     <span className="text-xs text-emerald-800 mt-1">Fast dispatch (5-7 days)</span>
+                    {/* Trust badges: small and muted so they support the green
+                        highlight instead of competing with it. */}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                      {['GPay', 'PhonePe', 'Paytm', 'UPI', 'Visa', 'Mastercard', 'RuPay'].map((label) => (
+                        <span
+                          key={label}
+                          className="px-1.5 py-0.5 bg-white/80 border border-emerald-200 rounded text-[9px] font-heading font-bold tracking-wide text-emerald-800/80"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                    </div>
                   </label>
 
                   <label
@@ -638,21 +708,23 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                       </div>
 
                       <div className="flex items-center gap-3 mt-3">
-                        <div className="flex items-center border border-[#E5E5E5] rounded-md overflow-hidden">
+                        <div className="flex items-center border border-[#C62828] bg-red-50/50 rounded-md overflow-hidden">
                           <button
                             onClick={() => updateQuantity(item.product.id, item.size, item.quantity - 1)}
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#1A1A1A] hover:bg-neutral-100"
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#C62828] hover:bg-red-100 transition-colors"
+                            aria-label="Decrease quantity"
                           >
-                            <Minus className="w-3 h-3" />
+                            <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-8 text-center text-xs font-semibold tabular-nums">
+                          <span className="w-10 text-center text-base font-heading font-bold tabular-nums text-[#C62828]">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => updateQuantity(item.product.id, item.size, item.quantity + 1)}
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#1A1A1A] hover:bg-neutral-100"
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#C62828] hover:bg-red-100 transition-colors"
+                            aria-label="Increase quantity"
                           >
-                            <Plus className="w-3 h-3" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
                         <span className="text-xs text-[#666666] tabular-nums">
@@ -686,11 +758,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                 </div>
 
                 <button
-                  onClick={() => {
-                    trackInitiateCheckout(pixelLines, subtotal);
-                    trackGa4BeginCheckout(pixelLines, subtotal);
-                    setIsCheckingOut(true);
-                  }}
+                  onClick={enterCheckout}
                   className="w-full min-h-[48px] py-3.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm tracking-[0.05em] rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <span>Buy Now</span>
