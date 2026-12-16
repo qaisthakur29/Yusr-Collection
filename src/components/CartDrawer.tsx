@@ -23,24 +23,29 @@ const PREPAID_DISCOUNT = 100;
 const COD_ADVANCE = 200;
 
 // Trust logos for the prepaid card and the Buy Now CTA: four wallet marks shown
-// as overlapping white circles (Shiprocket/Hizbah style). SimpleIcons publishes
-// Google Pay, PhonePe and Paytm; it has no Navi/UPI mark, so the fourth circle
-// falls back to a clean "UPI" badge instead of a broken image.
-type PaymentLogoEntry = { name: string; short: string; src?: string };
+// as overlapping white circles (Shiprocket/Hizbah style). Images only — no text
+// pills — so every circle renders a real brand logo.
+type PaymentLogoEntry = { name: string; src: string };
 
 const PREPAID_LOGOS: PaymentLogoEntry[] = [
-  { name: 'Google Pay', short: 'GPay', src: 'https://cdn.simpleicons.org/googlepay/4285F4' },
-  { name: 'PhonePe', short: 'PhonePe', src: 'https://cdn.simpleicons.org/phonepe/5F259F' },
-  { name: 'Paytm', short: 'Paytm', src: 'https://cdn.simpleicons.org/paytm/00BAF2' },
-  { name: 'UPI', short: 'UPI', src: 'https://cdn.simpleicons.org/navi/1E3A8A' },
+  { name: 'Google Pay', src: 'https://img.icons8.com/color/1200/google-pay.jpg' },
+  { name: 'PhonePe', src: 'https://cdn.simpleicons.org/phonepe/5F259F' },
+  { name: 'Paytm', src: 'https://cdn.simpleicons.org/paytm/00BAF2' },
+  {
+    name: 'Navi UPI',
+    src: 'https://play-lh.googleusercontent.com/BOdOvn_BkJFkMewwZ9ONF5eMHkUjQdXMUHJDG1ID46jN8pvjVUehEGX4uHxEcT_JiiREQO7SETDWtR0AX7eEMg',
+  },
 ];
 
 // One row of white circles that overlap by -ml-2, so it reads as a single trust
 // badge rather than a set of buttons. `size` scales the same marks for the
 // payment card (md) and the CTA (sm).
 function PaymentLogoRow({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const pill = size === 'sm' ? 'w-7 h-7' : 'w-9 h-9';
-  const logo = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
+  const pillClass =
+    size === 'sm'
+      ? 'w-7 h-7 rounded-full bg-white overflow-hidden'
+      : 'w-9 h-9 rounded-full bg-white shadow-md border border-emerald-100 overflow-hidden';
+  const logoClass = size === 'sm' ? 'w-4 h-4 object-contain' : 'w-5 h-5 object-contain';
 
   return (
     <div className="flex items-center">
@@ -48,8 +53,8 @@ function PaymentLogoRow({ size = 'md' }: { size?: 'sm' | 'md' }) {
         <PaymentCircle
           key={entry.name}
           entry={entry}
-          pillClass={pill}
-          logoClass={logo}
+          pillClass={pillClass}
+          logoClass={logoClass}
           overlap={index > 0}
         />
       ))}
@@ -68,22 +73,20 @@ function PaymentCircle({
   logoClass: string;
   overlap: boolean;
 }) {
+  // A blocked/removed CDN image would otherwise render a broken-image icon; drop
+  // it and leave the clean white circle in its place.
   const [failed, setFailed] = useState(false);
 
   return (
-    <span
-      className={`${pillClass} ${overlap ? '-ml-2' : ''} rounded-full bg-white shadow-md border border-emerald-100 flex items-center justify-center`}
-    >
-      {entry.src && !failed ? (
+    <span className={`${pillClass} ${overlap ? '-ml-2' : ''} flex items-center justify-center`}>
+      {!failed && (
         <img
           src={entry.src}
           alt={entry.name}
           loading="lazy"
-          className={`${logoClass} object-contain`}
+          className={logoClass}
           onError={() => setFailed(true)}
         />
-      ) : (
-        <span className="text-[9px] font-heading font-bold text-[#1E3A8A]">{entry.short}</span>
       )}
     </span>
   );
