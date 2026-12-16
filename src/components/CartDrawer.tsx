@@ -23,9 +23,15 @@ const PREPAID_DISCOUNT = 100;
 const COD_ADVANCE = 200;
 
 // Trust logos for the prepaid card and the Buy Now CTA: four wallet marks shown
-// as overlapping white circles (Shiprocket/Hizbah style). Images only — no text
-// pills — so every circle renders a real brand logo.
-type PaymentLogoEntry = { name: string; src: string };
+// as overlapping circles (Shiprocket/Hizbah style). Images only — no text pills.
+type PaymentLogoEntry = {
+  name: string;
+  src: string;
+  // Navi's app icon already ships dark-purple artwork on its own square, so its
+  // circle is tinted to match and the image bleeds to the edge. On a white pill
+  // it showed as a purple square with white gaps around it.
+  variant?: 'fill';
+};
 
 const PREPAID_LOGOS: PaymentLogoEntry[] = [
   { name: 'Google Pay', src: 'https://img.icons8.com/color/1200/google-pay.jpg' },
@@ -34,30 +40,49 @@ const PREPAID_LOGOS: PaymentLogoEntry[] = [
   {
     name: 'Navi UPI',
     src: 'https://play-lh.googleusercontent.com/BOdOvn_BkJFkMewwZ9ONF5eMHkUjQdXMUHJDG1ID46jN8pvjVUehEGX4uHxEcT_JiiREQO7SETDWtR0AX7eEMg',
+    variant: 'fill',
   },
 ];
 
-// One row of white circles that overlap by -ml-2, so it reads as a single trust
-// badge rather than a set of buttons. `size` scales the same marks for the
-// payment card (md) and the CTA (sm).
+// One row of circles that overlap by -ml-2, so it reads as a single trust badge
+// rather than a set of buttons. `size` scales the marks for the payment card
+// (md) and the CTA (sm). The Navi circle runs one step larger so its wordmark
+// stays readable next to the three white pills.
 function PaymentLogoRow({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const pillClass =
-    size === 'sm'
-      ? 'w-7 h-7 rounded-full bg-white overflow-hidden'
-      : 'w-9 h-9 rounded-full bg-white shadow-md border border-emerald-100 overflow-hidden';
-  const logoClass = size === 'sm' ? 'w-4 h-4 object-contain' : 'w-5 h-5 object-contain';
+  const isSm = size === 'sm';
 
   return (
     <div className="flex items-center">
-      {PREPAID_LOGOS.map((entry, index) => (
-        <PaymentCircle
-          key={entry.name}
-          entry={entry}
-          pillClass={pillClass}
-          logoClass={logoClass}
-          overlap={index > 0}
-        />
-      ))}
+      {PREPAID_LOGOS.map((entry, index) => {
+        const fill = entry.variant === 'fill';
+
+        let pillClass = 'rounded-full overflow-hidden ';
+        if (fill) {
+          pillClass += isSm ? 'w-8 h-8 bg-[#2E1A47]' : 'w-10 h-10 bg-[#2E1A47]';
+        } else if (isSm) {
+          pillClass += 'w-7 h-7 bg-white';
+        } else {
+          pillClass += 'w-9 h-9 bg-white shadow-md border border-emerald-100';
+        }
+
+        // A filled icon is cropped to the circle with no inner padding or white
+        // gap; the others keep a little breathing room on white.
+        const imgClass = fill
+          ? 'w-full h-full object-cover rounded-full'
+          : isSm
+            ? 'w-4 h-4 object-contain'
+            : 'w-5 h-5 object-contain';
+
+        return (
+          <PaymentCircle
+            key={entry.name}
+            entry={entry}
+            pillClass={pillClass}
+            imgClass={imgClass}
+            overlap={index > 0}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -65,16 +90,16 @@ function PaymentLogoRow({ size = 'md' }: { size?: 'sm' | 'md' }) {
 function PaymentCircle({
   entry,
   pillClass,
-  logoClass,
+  imgClass,
   overlap,
 }: {
   entry: PaymentLogoEntry;
   pillClass: string;
-  logoClass: string;
+  imgClass: string;
   overlap: boolean;
 }) {
   // A blocked/removed CDN image would otherwise render a broken-image icon; drop
-  // it and leave the clean white circle in its place.
+  // it and leave the clean circle in its place.
   const [failed, setFailed] = useState(false);
 
   return (
@@ -84,7 +109,7 @@ function PaymentCircle({
           src={entry.src}
           alt={entry.name}
           loading="lazy"
-          className={logoClass}
+          className={imgClass}
           onError={() => setFailed(true)}
         />
       )}
