@@ -22,62 +22,68 @@ declare global {
 const PREPAID_DISCOUNT = 100;
 const COD_ADVANCE = 200;
 
-// Trust logos for the prepaid card. SimpleIcons has brand marks for most of the
-// wallets/cards; UPI and RuPay are not published there, so those two ship as
-// inline SVG marks instead of 404-ing on a broken <img>. An entry may carry a
-// `src` (remote logo) or a `mark` (inline vector), never both.
-type PaymentLogoEntry = { name: string; src?: string; mark?: React.ReactNode };
+// Trust logos for the prepaid card and the Buy Now CTA: four wallet marks shown
+// as overlapping white circles (Shiprocket/Hizbah style). SimpleIcons publishes
+// Google Pay, PhonePe and Paytm; it has no Navi/UPI mark, so the fourth circle
+// falls back to a clean "UPI" badge instead of a broken image.
+type PaymentLogoEntry = { name: string; short: string; src?: string };
 
-const PAYMENT_LOGOS: PaymentLogoEntry[] = [
-  { name: 'Google Pay', src: 'https://cdn.simpleicons.org/googlepay/4285F4' },
-  { name: 'PhonePe', src: 'https://cdn.simpleicons.org/phonepe/5F259F' },
-  { name: 'Paytm', src: 'https://cdn.simpleicons.org/paytm/00BAF2' },
-  {
-    name: 'UPI',
-    mark: (
-      <svg viewBox="0 0 64 24" className="h-[22px] w-auto" role="img" aria-label="UPI">
-        <text x="0" y="17" fontFamily="Arial, Helvetica, sans-serif" fontSize="15" fontWeight="700" fill="#097D4C">
-          UPI
-        </text>
-        <path d="M40 5 L49 12 L40 19" fill="none" stroke="#FF6B00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M49 5 L58 12 L49 19" fill="none" stroke="#097D4C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  { name: 'Visa', src: 'https://cdn.simpleicons.org/visa/1A1F71' },
-  { name: 'Mastercard', src: 'https://cdn.simpleicons.org/mastercard/EB001B' },
-  {
-    name: 'RuPay',
-    mark: (
-      <svg viewBox="0 0 70 24" className="h-[22px] w-auto" role="img" aria-label="RuPay">
-        <text x="0" y="17" fontFamily="Arial, Helvetica, sans-serif" fontSize="15" fontWeight="700">
-          <tspan fill="#097D4C">Ru</tspan>
-          <tspan fill="#F26522">Pay</tspan>
-        </text>
-      </svg>
-    ),
-  },
+const PREPAID_LOGOS: PaymentLogoEntry[] = [
+  { name: 'Google Pay', short: 'GPay', src: 'https://cdn.simpleicons.org/googlepay/4285F4' },
+  { name: 'PhonePe', short: 'PhonePe', src: 'https://cdn.simpleicons.org/phonepe/5F259F' },
+  { name: 'Paytm', short: 'Paytm', src: 'https://cdn.simpleicons.org/paytm/00BAF2' },
+  { name: 'UPI', short: 'UPI', src: 'https://cdn.simpleicons.org/navi/1E3A8A' },
 ];
 
-// A remote logo is swapped for its inline fallback (or a tiny text badge) if the
-// CDN is blocked, so the trust row never shows a broken-image icon.
-function PaymentLogo({ name, src, mark }: PaymentLogoEntry) {
+// One row of white circles that overlap by -ml-2, so it reads as a single trust
+// badge rather than a set of buttons. `size` scales the same marks for the
+// payment card (md) and the CTA (sm).
+function PaymentLogoRow({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const pill = size === 'sm' ? 'w-7 h-7' : 'w-9 h-9';
+  const logo = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
+
+  return (
+    <div className="flex items-center">
+      {PREPAID_LOGOS.map((entry, index) => (
+        <PaymentCircle
+          key={entry.name}
+          entry={entry}
+          pillClass={pill}
+          logoClass={logo}
+          overlap={index > 0}
+        />
+      ))}
+    </div>
+  );
+}
+
+function PaymentCircle({
+  entry,
+  pillClass,
+  logoClass,
+  overlap,
+}: {
+  entry: PaymentLogoEntry;
+  pillClass: string;
+  logoClass: string;
+  overlap: boolean;
+}) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className="flex items-center justify-center h-7 px-2 bg-white border border-emerald-200 rounded-md">
-      {src && !failed ? (
+    <span
+      className={`${pillClass} ${overlap ? '-ml-2' : ''} rounded-full bg-white shadow-md border border-emerald-100 flex items-center justify-center`}
+    >
+      {entry.src && !failed ? (
         <img
-          src={src}
-          alt={name}
+          src={entry.src}
+          alt={entry.name}
           loading="lazy"
-          className="h-[22px] w-auto object-contain"
+          className={`${logoClass} object-contain`}
           onError={() => setFailed(true)}
         />
       ) : (
-        mark ?? (
-          <span className="text-[9px] font-heading font-bold tracking-wide text-emerald-800">{name}</span>
-        )
+        <span className="text-[9px] font-heading font-bold text-[#1E3A8A]">{entry.short}</span>
       )}
     </span>
   );
@@ -624,12 +630,10 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                       ₹100 OFF auto-applied
                     </span>
                     <span className="text-xs text-emerald-800 mt-1">Fast dispatch (5-7 days)</span>
-                    {/* Trust logos: real marks, kept small and muted so they
-                        support the green highlight instead of competing with it. */}
-                    <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                      {PAYMENT_LOGOS.map((logo) => (
-                        <PaymentLogo key={logo.name} {...logo} />
-                      ))}
+                    {/* Trust logos: overlapping white circles, kept small so
+                        they support the green highlight instead of competing. */}
+                    <div className="mt-3">
+                      <PaymentLogoRow />
                     </div>
                   </label>
 
@@ -656,35 +660,35 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               </div>
 
               {/* Order Summary box */}
-              <div className="p-3 bg-[#F9F9F9] border border-[#E5E5E5] rounded-md text-xs space-y-1.5 font-body">
-                <div className="flex justify-between">
-                  <span className="text-[#666666]">Items Total</span>
-                  <span className="font-semibold tabular-nums">₹{subtotal}</span>
+              <div className="p-4 bg-[#F9F9F9] border border-[#E5E5E5] rounded-md space-y-2.5 font-body">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[15px] font-semibold text-neutral-900">Items Total</span>
+                  <span className="text-base font-bold tabular-nums">₹{subtotal}</span>
                 </div>
                 {isPrepaid ? (
-                  <div className="flex justify-between text-[#1A1A1A] font-semibold">
-                    <span>Prepaid Discount</span>
-                    <span className="tabular-nums text-emerald-700">-₹{prepaidDiscount}</span>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-[15px] font-semibold text-neutral-900">Prepaid Discount</span>
+                    <span className="text-base font-bold tabular-nums text-[#059669]">-₹{prepaidDiscount}</span>
                   </div>
                 ) : (
                   <>
-                    <div className="flex justify-between text-[#1A1A1A] font-semibold">
-                      <span>Advance due now via UPI</span>
-                      <span className="tabular-nums">₹{COD_ADVANCE}</span>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-[15px] font-semibold text-neutral-900">Advance due now via UPI</span>
+                      <span className="text-base font-bold tabular-nums">₹{COD_ADVANCE}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#666666]">COD balance</span>
-                      <span className="tabular-nums">₹{codRemaining}</span>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-[15px] font-semibold text-neutral-900">COD balance</span>
+                      <span className="text-base font-bold tabular-nums">₹{codRemaining}</span>
                     </div>
                   </>
                 )}
-                <div className="flex justify-between">
-                  <span className="text-[#666666]">Shipping</span>
-                  <span className="text-emerald-700 font-semibold">FREE</span>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[15px] font-semibold text-neutral-900">Shipping</span>
+                  <span className="text-base font-bold text-[#059669]">FREE</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#E5E5E5] font-heading font-bold text-sm">
-                  <span>Grand Total</span>
-                  <span className="tabular-nums">₹{orderTotal}</span>
+                <div className="flex justify-between gap-3 pt-3 border-t border-[#E5E5E5]">
+                  <span className="font-heading font-bold text-lg text-neutral-900">Grand Total</span>
+                  <span className="font-heading font-bold text-lg tabular-nums">₹{orderTotal}</span>
                 </div>
               </div>
 
@@ -815,10 +819,13 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
                 <button
                   onClick={enterCheckout}
-                  className="w-full min-h-[48px] py-3.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-sm tracking-[0.05em] rounded-md transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full min-h-[52px] py-4 bg-[#C62828] hover:bg-[#B71C1C] text-white font-heading font-bold text-base tracking-wide rounded-md transition-colors flex items-center justify-center gap-3 shadow-sm"
                 >
-                  <span>Buy Now</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span className="flex items-center gap-2">
+                    Buy Now
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                  <PaymentLogoRow size="sm" />
                 </button>
               </div>
             </>
