@@ -38,6 +38,9 @@ type AdminOrder = {
   email: string | null;
   address: string;
   total_amount: number | string;
+  advance_paid: number | string;
+  cod_remaining: number | string;
+  advance_payment_id: string | null;
   status: string;
   payment_method: string | null;
   razorpay_payment_id: string | null;
@@ -725,6 +728,19 @@ export function AdminPage() {
               <Detail label="Full Address" value={selectedOrder.address} />
               <Detail label="Total Amount" value={`₹${selectedOrder.total_amount}`} />
               <Detail label="Payment Method" value={selectedOrder.payment_method} />
+              <Detail
+                label="Advance Paid"
+                value={selectedOrder.payment_method?.toUpperCase() === 'COD'
+                  ? `₹${selectedOrder.advance_paid}`
+                  : '—'}
+              />
+              <Detail
+                label="COD Remaining"
+                value={selectedOrder.payment_method?.toUpperCase() === 'COD'
+                  ? `₹${selectedOrder.cod_remaining}`
+                  : '—'}
+              />
+              <Detail label="Advance Payment ID" value={selectedOrder.advance_payment_id} />
               <Detail label="Status" value={selectedOrder.status} />
               <Detail label="Tracking URL" value={selectedOrder.tracking_url} />
               <Detail label="Razorpay Payment ID" value={selectedOrder.razorpay_payment_id} />

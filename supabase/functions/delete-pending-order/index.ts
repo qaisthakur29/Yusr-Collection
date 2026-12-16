@@ -4,11 +4,10 @@
 // opens, so a customer who cancels Razorpay leaves that row behind forever. The
 // storefront calls this function from Razorpay's `modal.ondismiss` to remove it.
 //
-// SAFETY: the delete is scoped to BOTH the Razorpay order id AND status
-// 'Pending'. A paid order can therefore never be removed (verify-razorpay-payment
-// flips the status to 'Paid'), and COD orders are never touched — they also
-// start as 'Pending' but carry no `razorpay_order_id`, so the id filter excludes
-// them by construction.
+// SAFETY: the delete is scoped to the Razorpay order id, Pending status, and
+// absence of both verified payment ids. This covers prepaid and partial-COD
+// checkouts while ensuring a verified COD order (which remains Pending until
+// dispatch) can never be deleted.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -94,6 +93,8 @@ Deno.serve(async (req) => {
       .delete()
       .eq('razorpay_order_id', orderId)
       .eq('status', 'Pending')
+      .is('razorpay_payment_id', null)
+      .is('advance_payment_id', null)
       .select('id');
 
     if (error) {
@@ -101,8 +102,8 @@ Deno.serve(async (req) => {
       return json({ error: 'Could not clean up the order' }, 500, headers);
     }
 
-    // Nothing matched (already paid, already cleaned up, or a COD order) is a
-    // success: the caller only wants the orphan gone, and it is.
+    // Nothing matched (already verified or already cleaned up) is success:
+    // the caller only wants the abandoned pending order gone.
     return json({ deleted: data?.length ?? 0 }, 200, headers);
   } catch (err) {
     console.error('delete-pending-order: unexpected error', err);

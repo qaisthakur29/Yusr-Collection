@@ -8,9 +8,19 @@ import { trackGa4BeginCheckout, trackGa4Purchase } from '../lib/ga4';
 
 declare global {
   interface Window {
-    Razorpay: new (options: Record<string, unknown>) => { open: () => void };
+    Razorpay: new (options: Record<string, unknown>) => {
+      open: () => void;
+      close?: () => void;
+      on?: (
+        event: 'payment.failed',
+        handler: (response: { error?: { description?: string } }) => void,
+      ) => void;
+    };
   }
 }
+
+const PREPAID_DISCOUNT = 100;
+const COD_ADVANCE = 200;
 
 export function CartDrawer() {
   const {
@@ -88,8 +98,9 @@ export function CartDrawer() {
   if (!isOpen) return null;
 
   const isPrepaid = formData.paymentMethod === 'prepaid';
-  const prepaidDiscount = isPrepaid ? 50 : 0;
-  const orderTotal = Math.max(0, subtotal - prepaidDiscount);
+  const prepaidDiscount = isPrepaid ? PREPAID_DISCOUNT : 0;
+  const orderTotal = isPrepaid ? Math.max(0, subtotal - prepaidDiscount) : subtotal;
+  const codRemaining = Math.max(0, subtotal - COD_ADVANCE);
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const pixelLines: PixelLine[] = items.map((item) => ({
@@ -99,21 +110,14 @@ export function CartDrawer() {
     quantity: item.quantity,
   }));
 
-  // Persisted alongside the order so the admin panel can show exactly what was
-  // bought — product, chosen size, and quantity. The size only exists here (it
-  // is picked in the UI), so it must travel with the request.
-  const orderItems = items.map((item) => ({
-    id: item.product.id,
-    name: item.product.name,
-    size: item.size,
-    quantity: item.quantity,
-    price: item.product.price,
-  }));
-
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.address || !formData.pincode) {
       alert('Please fill in all required shipping fields.');
+      return;
+    }
+    if (!isPrepaid && subtotal <= COD_ADVANCE) {
+      setCheckoutError(`Partial COD requires an order total above ₹${COD_ADVANCE}. Please choose Prepaid or add another item.`);
       return;
     }
 
@@ -126,19 +130,28 @@ export function CartDrawer() {
       .map((i) => `• ${i.product.name} (Size: ${i.size}, Qty: ${i.quantity}) - ₹${i.product.price * i.quantity}`)
       .join('\n');
 
-    const openWhatsApp = (orderNumber: string, paymentId?: string) => {
+    const openWhatsApp = (
+      orderNumber: string,
+      paymentId: string,
+      paymentSummary: { total_amount?: number; advance_paid?: number; cod_remaining?: number },
+    ) => {
+      const confirmedTotal = Number.isFinite(paymentSummary.total_amount)
+        ? paymentSummary.total_amount
+        : orderTotal;
+      const paymentDetails = isPrepaid
+        ? `💳 *Payment:* Prepaid (UPI / Card - ₹${PREPAID_DISCOUNT} Off)\n💰 *Total:* ₹${confirmedTotal}`
+        : `💳 *Payment:* COD (Partial Advance)\n💰 *Total:* ₹${confirmedTotal} | *Advance Paid:* ₹${paymentSummary.advance_paid ?? COD_ADVANCE} | *COD Balance:* ₹${paymentSummary.cod_remaining ?? codRemaining}`;
       const msg = `Salam! I would like to place an order on Yusr Collection:
 
 📦 *Order ID:* ${orderNumber}
 👤 *Name:* ${formData.name}
 📞 *Phone:* ${formData.phone}
 📍 *Address:* ${fullAddress}
-💳 *Payment:* ${isPrepaid ? 'Prepaid (UPI / NetBanking - ₹50 Off)' : 'Cash on Delivery (COD)'}${paymentId ? `\n🧾 *Razorpay Payment ID:* ${paymentId}` : ''}
+${paymentDetails}
+🧾 *${isPrepaid ? 'Razorpay Payment ID' : 'Advance Payment ID'}:* ${paymentId}
 
 🛍️ *Items:*
 ${orderItemsSummary}
-
-💰 *Total Amount:* ₹${orderTotal}
 
 Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
@@ -153,51 +166,15 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
     // resets it; on any error (or before the modal opens) `finally` clears it,
     // so the button can never get stuck on "SAVING ORDER…".
     let razorpayModalOpened = false;
+    let pendingRazorpayOrderId: string | null = null;
 
     try {
-      // ---------- COD: save the order first, then hand off to WhatsApp ----------
-      if (!isPrepaid) {
-        // The anon role may INSERT but not read rows back (there is no SELECT policy),
-        // so the id is generated client-side and `.select()` is deliberately omitted.
-        const orderId = crypto.randomUUID();
-        const orderNumber = `YUSR-${Math.floor(100000 + Math.random() * 900000)}`;
-
-        const { error: insertError } = await supabase.from('orders').insert({
-          id: orderId,
-          order_number: orderNumber,
-          customer_name: formData.name.trim(),
-          phone: formData.phone.trim(),
-          email: formData.email.trim(),
-          address: fullAddress,
-          total_amount: orderTotal,
-          status: 'Pending',
-          payment_method: 'COD',
-          items: orderItems,
-        });
-
-        if (insertError) {
-          setCheckoutError(insertError.message || 'Could not save this order. Please try again.');
-          return;
-        }
-
-        setOrderSuccess(true);
-        // COD is confirmed without any online payment, so deliberately no
-        // 'Purchase' event is sent to Meta/GA4 — a revenue-bearing conversion
-        // with no money collected would distort ad optimisation and reporting.
-        setTimeout(() => {
-          openWhatsApp(orderNumber);
-          clearCart();
-        }, 1500);
-        return;
-      }
-
-      // ---------- Prepaid: create the Razorpay order, confirm after payment ----------
-      // Only product ids and quantities go up: the Edge Function prices them from
-      // the catalogue, so the browser cannot influence what it is charged. It also
-      // writes the Pending order the payment is later verified against.
+      // Both methods use the server-priced Razorpay flow. COD charges only its
+      // advance; the full order total and cash balance are stored separately.
       const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
         body: {
           items: items.map((item) => ({ id: item.product.id, quantity: item.quantity, size: item.size })),
+          payment_method: isPrepaid ? 'Prepaid' : 'COD',
           customer_name: formData.name.trim(),
           phone: formData.phone.trim(),
           email: formData.email.trim(),
@@ -209,18 +186,20 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
         setCheckoutError(error?.message || 'Could not start the payment. Please try again.');
         return;
       }
+      pendingRazorpayOrderId = data.order_id;
 
       // Set the moment the payment handler runs. Razorpay also fires `ondismiss`
       // when the modal closes after a successful payment, so the cleanup below
       // must not delete a Pending order that is already being verified.
       let paymentCompleted = false;
+      let paymentFailed = false;
 
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: data.amount,
         currency: 'INR',
         name: 'Yusr Collection',
-        description: 'Premium Streetwear',
+        description: isPrepaid ? 'Prepaid order' : 'COD advance payment',
         order_id: data.order_id,
         prefill: {
           name: formData.name,
@@ -236,7 +215,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           paymentCompleted = true;
           // Never trust the browser for payment status: the Edge Function verifies
           // the HMAC signature, re-checks the captured amount against the Pending
-          // order, and marks it paid itself.
+          // order, and persists the method-appropriate payment fields itself.
           const { data: verified, error: verifyError } = await supabase.functions.invoke(
             'verify-razorpay-payment',
             {
@@ -258,13 +237,28 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           }
 
           setOrderSuccess(true);
-          // Only after the signature check passed and the order row was written.
-          trackPurchase(pixelLines, orderTotal);
-          trackGa4Purchase(pixelLines, orderTotal, verified.order_id);
+          // COD is not a revenue-bearing Purchase conversion: only its advance
+          // was collected, so count Purchases only for fully prepaid orders.
+          if (isPrepaid) {
+            const confirmedTotal = Number(verified.total_amount ?? orderTotal);
+            trackPurchase(pixelLines, confirmedTotal);
+            trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
+          }
           setTimeout(() => {
             openWhatsApp(
               verified.order_number ?? data.order_number ?? '—',
               response.razorpay_payment_id,
+              {
+                total_amount: Number.isFinite(Number(verified.total_amount))
+                  ? Number(verified.total_amount)
+                  : orderTotal,
+                advance_paid: Number.isFinite(Number(verified.advance_paid))
+                  ? Number(verified.advance_paid)
+                  : 0,
+                cod_remaining: Number.isFinite(Number(verified.cod_remaining))
+                  ? Number(verified.cod_remaining)
+                  : codRemaining,
+              },
             );
             clearCart();
           }, 1500);
@@ -275,15 +269,14 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
             // A completed payment also closes the modal, so never clean up once
             // the handler has started verifying — that order is about to be paid.
-            if (paymentCompleted) return;
+            if (paymentCompleted || paymentFailed) return;
 
             setCheckoutError('Payment cancelled. You can try again.');
 
             // The customer abandoned checkout, so the 'Pending' row
             // create-razorpay-order wrote is an orphan. Best-effort cleanup: the
-            // function only deletes orders still 'Pending' for this exact Razorpay
-            // order, so a paid order (or a COD one, which has no razorpay_order_id)
-            // can never be removed by this call.
+            // function only deletes this exact Pending Razorpay order when neither
+            // prepaid nor COD advance payment has been verified.
             void supabase.functions
               .invoke('delete-pending-order', { body: { razorpay_order_id: data.order_id } })
               .catch(() => {});
@@ -300,6 +293,15 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
       }
 
       const rzp = new window.Razorpay(options);
+      rzp.on?.('payment.failed', (response) => {
+        paymentFailed = true;
+        setPlacingOrder(false);
+        setCheckoutError(response.error?.description || 'Payment failed. Please try again.');
+        void supabase.functions
+          .invoke('delete-pending-order', { body: { razorpay_order_id: data.order_id } })
+          .catch(() => {});
+        rzp.close?.();
+      });
       rzp.open();
       razorpayModalOpened = true;
     } catch (err) {
@@ -308,7 +310,16 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
         'Something went wrong while placing your order. Please try again or contact us on WhatsApp.',
       );
     } finally {
-      if (!razorpayModalOpened) setPlacingOrder(false);
+      if (!razorpayModalOpened) {
+        setPlacingOrder(false);
+        if (pendingRazorpayOrderId) {
+          void supabase.functions
+            .invoke('delete-pending-order', {
+              body: { razorpay_order_id: pendingRazorpayOrderId },
+            })
+            .catch(() => {});
+        }
+      }
     }
   };
 
@@ -468,14 +479,17 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               {/* Payment Method */}
               <div className="pt-2">
                 <label className="block text-xs font-heading font-semibold uppercase mb-2">Payment Method</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   <label
-                    className={`flex flex-col p-3 border cursor-pointer rounded-md transition-all ${
+                    className={`relative flex flex-col p-4 pr-24 border-2 cursor-pointer rounded-lg transition-all ${
                       formData.paymentMethod === 'prepaid'
-                        ? 'border-[#C62828] bg-[#F7F4EE]'
-                        : 'border-[#E5E5E5]'
+                        ? 'border-[#10B981] bg-[#ECFDF5] shadow-sm'
+                        : 'border-[#10B981] bg-[#ECFDF5]'
                     }`}
                   >
+                    <span className="absolute top-3 right-3 bg-[#059669] text-white text-[10px] font-heading font-bold tracking-wide px-2 py-1 rounded-md">
+                      SAVE ₹100
+                    </span>
                     <div className="flex items-center gap-2">
                       <input
                         type="radio"
@@ -483,22 +497,18 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         value="prepaid"
                         checked={formData.paymentMethod === 'prepaid'}
                         onChange={() => setFormData({ ...formData, paymentMethod: 'prepaid' })}
-                        className="accent-[#C62828]"
+                        className="accent-[#059669]"
                       />
                       <span className="font-heading font-bold text-xs uppercase">UPI / Prepaid</span>
                     </div>
-                    <span className="text-[11px] text-[#1A1A1A] mt-1.5 font-heading font-medium leading-relaxed">
-                      🎁 ₹50 OFF auto-applied
+                    <span className="text-xs text-emerald-900 mt-2 font-heading font-semibold leading-relaxed">
+                      ₹100 OFF auto-applied
                     </span>
-                    <span className="text-[11px] text-[#666666] mt-0.5">Fast dispatch</span>
+                    <span className="text-xs text-emerald-800 mt-1">Fast dispatch (5-7 days)</span>
                   </label>
 
                   <label
-                    className={`flex flex-col p-3 border cursor-pointer rounded-md transition-all ${
-                      formData.paymentMethod === 'cod'
-                        ? 'border-[#C62828] bg-[#F7F4EE]'
-                        : 'border-[#E5E5E5]'
-                    }`}
+                    className="flex flex-col p-4 bg-white border border-gray-300 cursor-pointer rounded-lg transition-colors hover:border-gray-400"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -507,11 +517,14 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         value="cod"
                         checked={formData.paymentMethod === 'cod'}
                         onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
-                        className="accent-[#C62828]"
+                        className="accent-[#666666]"
                       />
-                      <span className="font-heading font-bold text-xs uppercase">COD</span>
+                      <span className="font-heading font-bold text-xs uppercase">COD (Partial Advance)</span>
                     </div>
-                    <span className="text-[11px] text-[#666666] mt-1">Pay on delivery</span>
+                    <span className="text-xs text-gray-600 mt-2">
+                      Pay ₹{COD_ADVANCE} now via UPI + ₹{codRemaining} cash on delivery
+                    </span>
+                    <span className="text-xs text-gray-500 mt-1">Slower dispatch (7-14 days)</span>
                   </label>
                 </div>
               </div>
@@ -522,11 +535,22 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   <span className="text-[#666666]">Items Total</span>
                   <span className="font-semibold tabular-nums">₹{subtotal}</span>
                 </div>
-                {isPrepaid && (
+                {isPrepaid ? (
                   <div className="flex justify-between text-[#1A1A1A] font-semibold">
                     <span>Prepaid Discount</span>
                     <span className="tabular-nums text-emerald-700">-₹{prepaidDiscount}</span>
                   </div>
+                ) : (
+                  <>
+                    <div className="flex justify-between text-[#1A1A1A] font-semibold">
+                      <span>Advance due now via UPI</span>
+                      <span className="tabular-nums">₹{COD_ADVANCE}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#666666]">COD balance</span>
+                      <span className="tabular-nums">₹{codRemaining}</span>
+                    </div>
+                  </>
                 )}
                 <div className="flex justify-between">
                   <span className="text-[#666666]">Shipping</span>

@@ -4,8 +4,8 @@
 // in the `products` table. The browser only sends product ids and quantities, so
 // a tampered client cannot make Razorpay charge less than the catalogue price of
 // what it is ordering. The pending row stores that expected total, and
-// verify-razorpay-payment refuses to mark the order 'Paid' unless the amount
-// Razorpay actually captured matches it.
+// verify-razorpay-payment refuses to record payment unless the amount Razorpay
+// actually captured matches the server-computed amount for this method.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -60,9 +60,10 @@ const MAX_RUPEES = 100000;
 // Keeps one request from fanning out into an unbounded price lookup.
 const MAX_DISTINCT_ITEMS = 20;
 const MAX_QTY_PER_ITEM = 10;
-// Mirrors the storefront's prepaid incentive. Kept server-side on purpose: it is
-// part of the price and must not be editable from the browser.
-const PREPAID_DISCOUNT_RUPEES = 50;
+// Checkout amounts stay server-authoritative. COD's advance is a payment toward
+// the full order total; prepaid pays the full total less the fixed discount.
+const PREPAID_DISCOUNT_RUPEES = 100;
+const COD_ADVANCE_RUPEES = 200;
 
 interface CartItem {
   id: string;
@@ -119,6 +120,12 @@ Deno.serve(async (req) => {
 
     const items = parseItems(body?.items);
     if (!items) return json({ error: 'Invalid cart' }, 400, headers);
+    // Older storefront bundles omitted the field; keep those in-flight sessions
+    // on the prepaid path while the new checkout rolls out.
+    const paymentMethod = body?.payment_method ?? 'Prepaid';
+    if (paymentMethod !== 'Prepaid' && paymentMethod !== 'COD') {
+      return json({ error: 'Invalid payment method' }, 400, headers);
+    }
 
     // The orders table requires these, and fulfilment needs them, so reject up
     // front rather than half-create an order the customer can then pay for.
@@ -176,11 +183,21 @@ Deno.serve(async (req) => {
       price: priceById.get(item.id) ?? null,
     }));
 
-    const amountRupees = Math.max(0, itemsTotal - PREPAID_DISCOUNT_RUPEES);
+    const orderTotal = paymentMethod === 'Prepaid'
+      ? Math.max(0, itemsTotal - PREPAID_DISCOUNT_RUPEES)
+      : itemsTotal;
+    const amountRupees = paymentMethod === 'COD' ? COD_ADVANCE_RUPEES : orderTotal;
+    if (paymentMethod === 'COD' && orderTotal <= COD_ADVANCE_RUPEES) {
+      return json(
+        { error: 'COD orders must total more than the ₹200 advance' },
+        400,
+        headers,
+      );
+    }
     if (amountRupees < MIN_RUPEES) {
       return json({ error: 'Invalid amount', min_amount: MIN_RUPEES }, 400, headers);
     }
-    if (amountRupees > MAX_RUPEES) {
+    if (orderTotal > MAX_RUPEES) {
       return json({ error: 'Amount exceeds maximum allowed', max_amount: MAX_RUPEES }, 400, headers);
     }
 
@@ -208,7 +225,12 @@ Deno.serve(async (req) => {
     }
 
     const data = await rzpRes.json();
-    if (!data?.id || typeof data?.amount !== 'number') {
+    if (
+      !data?.id
+      || typeof data?.amount !== 'number'
+      || data.amount !== amountInPaise
+      || data.currency !== 'INR'
+    ) {
       console.error('create-razorpay-order: unexpected razorpay response');
       return json({ error: 'Could not initiate payment' }, 502, headers);
     }
@@ -225,11 +247,13 @@ Deno.serve(async (req) => {
           phone,
           email: clean(body?.email, 200),
           address,
-          total_amount: amountRupees,
+          total_amount: orderTotal,
           status: 'Pending',
-          payment_method: 'Prepaid',
+          payment_method: paymentMethod,
           razorpay_order_id: data.id,
           items: orderItems,
+          advance_paid: 0,
+          cod_remaining: paymentMethod === 'COD' ? orderTotal - COD_ADVANCE_RUPEES : 0,
         })
         .select('order_number')
         .single();
@@ -254,6 +278,10 @@ Deno.serve(async (req) => {
         amount: data.amount,
         currency: data.currency,
         order_number: pending?.order_number ?? null,
+        payment_method: paymentMethod,
+        total_amount: orderTotal,
+        advance_amount: paymentMethod === 'COD' ? COD_ADVANCE_RUPEES : 0,
+        cod_remaining: paymentMethod === 'COD' ? orderTotal - COD_ADVANCE_RUPEES : 0,
       },
       200,
       headers,

@@ -74,8 +74,8 @@ Measurements (inches):
 
 ## Payment Methods
 
-- **Prepaid (recommended):** secure online checkout via **Razorpay** — UPI, credit/debit cards and net banking. Prepaid orders get an instant **₹50 discount**, priority dispatch, and **free shipping**.
-- **Cash on Delivery (COD):** available across India.
+- **Prepaid (recommended):** secure online checkout via **Razorpay** — UPI, credit/debit cards and net banking. Prepaid orders get an instant **₹100 discount**, faster dispatch, and **free shipping**.
+- **Cash on Delivery (COD):** available across India with a **₹200 UPI advance** paid at checkout and the remaining balance paid on delivery.
 - Card and UPI details are never stored by Yusr Collection; payments are processed by the PCI-DSS compliant Razorpay gateway.
 
 ## Important Links

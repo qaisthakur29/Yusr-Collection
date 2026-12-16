@@ -477,7 +477,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
                       <strong>Pan-India Shipping:</strong> Transit takes 7-9 days via premium couriers. Total delivery timeline is 10-14 days from your order date.
                     </p>
                     <p>
-                      <strong>Payment Options:</strong> Prepaid (UPI/Cards) qualifies for ₹50 instant discount and priority dispatch. Cash on Delivery (COD) is available across India.
+                      <strong>Payment Options:</strong> Prepaid (UPI/Cards) qualifies for a ₹100 instant discount and faster dispatch. Partial COD is available across India with a ₹200 UPI advance and the remaining balance due on delivery.
                     </p>
                   </div>
                 )}
