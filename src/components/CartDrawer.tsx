@@ -22,6 +22,67 @@ declare global {
 const PREPAID_DISCOUNT = 100;
 const COD_ADVANCE = 200;
 
+// Trust logos for the prepaid card. SimpleIcons has brand marks for most of the
+// wallets/cards; UPI and RuPay are not published there, so those two ship as
+// inline SVG marks instead of 404-ing on a broken <img>. An entry may carry a
+// `src` (remote logo) or a `mark` (inline vector), never both.
+type PaymentLogoEntry = { name: string; src?: string; mark?: React.ReactNode };
+
+const PAYMENT_LOGOS: PaymentLogoEntry[] = [
+  { name: 'Google Pay', src: 'https://cdn.simpleicons.org/googlepay/4285F4' },
+  { name: 'PhonePe', src: 'https://cdn.simpleicons.org/phonepe/5F259F' },
+  { name: 'Paytm', src: 'https://cdn.simpleicons.org/paytm/00BAF2' },
+  {
+    name: 'UPI',
+    mark: (
+      <svg viewBox="0 0 64 24" className="h-[22px] w-auto" role="img" aria-label="UPI">
+        <text x="0" y="17" fontFamily="Arial, Helvetica, sans-serif" fontSize="15" fontWeight="700" fill="#097D4C">
+          UPI
+        </text>
+        <path d="M40 5 L49 12 L40 19" fill="none" stroke="#FF6B00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M49 5 L58 12 L49 19" fill="none" stroke="#097D4C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  { name: 'Visa', src: 'https://cdn.simpleicons.org/visa/1A1F71' },
+  { name: 'Mastercard', src: 'https://cdn.simpleicons.org/mastercard/EB001B' },
+  {
+    name: 'RuPay',
+    mark: (
+      <svg viewBox="0 0 70 24" className="h-[22px] w-auto" role="img" aria-label="RuPay">
+        <text x="0" y="17" fontFamily="Arial, Helvetica, sans-serif" fontSize="15" fontWeight="700">
+          <tspan fill="#097D4C">Ru</tspan>
+          <tspan fill="#F26522">Pay</tspan>
+        </text>
+      </svg>
+    ),
+  },
+];
+
+// A remote logo is swapped for its inline fallback (or a tiny text badge) if the
+// CDN is blocked, so the trust row never shows a broken-image icon.
+function PaymentLogo({ name, src, mark }: PaymentLogoEntry) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <span className="flex items-center justify-center h-7 px-2 bg-white border border-emerald-200 rounded-md">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={name}
+          loading="lazy"
+          className="h-[22px] w-auto object-contain"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        mark ?? (
+          <span className="text-[9px] font-heading font-bold tracking-wide text-emerald-800">{name}</span>
+        )
+      )}
+    </span>
+  );
+}
+
 export function CartDrawer() {
   const {
     items,
@@ -563,16 +624,11 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                       ₹100 OFF auto-applied
                     </span>
                     <span className="text-xs text-emerald-800 mt-1">Fast dispatch (5-7 days)</span>
-                    {/* Trust badges: small and muted so they support the green
-                        highlight instead of competing with it. */}
+                    {/* Trust logos: real marks, kept small and muted so they
+                        support the green highlight instead of competing with it. */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                      {['GPay', 'PhonePe', 'Paytm', 'UPI', 'Visa', 'Mastercard', 'RuPay'].map((label) => (
-                        <span
-                          key={label}
-                          className="px-1.5 py-0.5 bg-white/80 border border-emerald-200 rounded text-[9px] font-heading font-bold tracking-wide text-emerald-800/80"
-                        >
-                          {label}
-                        </span>
+                      {PAYMENT_LOGOS.map((logo) => (
+                        <PaymentLogo key={logo.name} {...logo} />
                       ))}
                     </div>
                   </label>
@@ -738,22 +794,22 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
               {/* Cart Summary (No Promo Code Box) */}
               <div className="border-t border-[#E5E5E5] px-4 sm:px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-[#FBFBFB] space-y-4">
-                <div className="space-y-1.5 text-xs text-[#666666] font-body">
+                <div className="space-y-2.5 font-body">
                   <div className="flex w-full items-center justify-between gap-3">
-                    <span className="shrink-0">Total Quantity</span>
-                    <span className="text-[#1A1A1A] font-medium tabular-nums whitespace-nowrap">{totalQuantity}</span>
+                    <span className="shrink-0 text-[15px] font-medium text-neutral-800">Total Quantity</span>
+                    <span className="text-base font-semibold tabular-nums whitespace-nowrap text-[#C62828]">{totalQuantity}</span>
                   </div>
                   <div className="flex w-full items-center justify-between gap-3">
-                    <span className="shrink-0">Subtotal</span>
-                    <span className="text-[#1A1A1A] font-medium tabular-nums whitespace-nowrap">₹{subtotal}</span>
+                    <span className="shrink-0 text-[15px] font-medium text-neutral-800">Subtotal</span>
+                    <span className="text-base font-semibold tabular-nums whitespace-nowrap text-[#C62828]">₹{subtotal}</span>
                   </div>
                   <div className="flex w-full items-center justify-between gap-3">
-                    <span className="shrink-0">Shipping</span>
-                    <span className="text-[#1A1A1A] font-medium text-right">FREE Pan-India</span>
+                    <span className="shrink-0 text-[15px] font-medium text-neutral-800">Shipping</span>
+                    <span className="text-base font-semibold text-right text-[#059669]">FREE Pan-India</span>
                   </div>
-                  <div className="flex w-full items-center justify-between gap-3 pt-2 border-t border-[#E5E5E5] font-heading font-bold text-base text-[#1A1A1A]">
-                    <span className="shrink-0">ESTIMATED TOTAL</span>
-                    <span className="tabular-nums whitespace-nowrap">₹{subtotal}</span>
+                  <div className="flex w-full items-center justify-between gap-3 pt-3 border-t border-[#E5E5E5]">
+                    <span className="shrink-0 font-heading font-bold text-[15px] text-neutral-800">ESTIMATED TOTAL</span>
+                    <span className="font-heading font-bold text-base tabular-nums whitespace-nowrap text-[#C62828]">₹{subtotal}</span>
                   </div>
                 </div>
 
