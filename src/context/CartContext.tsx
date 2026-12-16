@@ -48,20 +48,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const closeCart = () => setIsOpen(false);
 
   const addToCart = (product: Product, size: 'S' | 'M' | 'L' | 'XL' | 'XXL', quantity = 1) => {
-    setItems((prev) => {
-      const existingIndex = prev.findIndex(
-        (i) => i.product.id === product.id && i.size === size
-      );
-      if (existingIndex > -1) {
-        const next = [...prev];
-        next[existingIndex].quantity += quantity;
-        return next;
-      }
-      return [...prev, { product, size, quantity }];
-    });
+    const alreadyInCart = items.some(
+      (i) => i.product.id === product.id && i.size === size
+    );
+
+    // Re-adding a product + size that is already in the cart only reopens the
+    // drawer; it must not bump the quantity. The customer grows the count with
+    // the + stepper inside the cart. A different size is a separate line item.
+    setItems((prev) =>
+      prev.some((i) => i.product.id === product.id && i.size === size)
+        ? prev
+        : [...prev, { product, size, quantity }]
+    );
     setIsOpen(true);
-    trackAddToCart(product, quantity);
-    trackGa4AddToCart(product, quantity);
+
+    if (!alreadyInCart) {
+      trackAddToCart(product, quantity);
+      trackGa4AddToCart(product, quantity);
+    }
   };
 
   const removeFromCart = (productId: string, size: string) => {

@@ -677,10 +677,10 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
                         className="accent-[#666666]"
                       />
-                      <span className="font-heading font-bold text-xs uppercase">COD (Partial Advance)</span>
+                      <span className="font-heading font-bold text-xs uppercase">COD (Partial Advance ₹{COD_ADVANCE})</span>
                     </div>
                     <span className="text-xs text-gray-600 mt-2">
-                      Pay ₹{COD_ADVANCE} now via UPI + ₹{codRemaining} cash on delivery
+                      Pay ₹{COD_ADVANCE} now via UPI + rest as Cash on Delivery
                     </span>
                     <span className="text-xs text-gray-500 mt-1">Slower dispatch (7-14 days)</span>
                   </label>
@@ -705,11 +705,11 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                 ) : (
                   <>
                     <div className="flex justify-between gap-3">
-                      <span className="text-[15px] font-semibold text-neutral-900">Advance due now via UPI</span>
-                      <span className="text-base font-bold tabular-nums">₹{COD_ADVANCE}</span>
+                      <span className="text-[15px] font-semibold text-neutral-900">Partial Advance</span>
+                      <span className="text-base font-bold tabular-nums text-[#C62828]">₹{COD_ADVANCE}</span>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <span className="text-[15px] font-semibold text-neutral-900">COD balance</span>
+                      <span className="text-[15px] font-semibold text-neutral-900">COD Balance</span>
                       <span className="text-base font-bold tabular-nums">₹{codRemaining}</span>
                     </div>
                   </>
