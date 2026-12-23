@@ -316,41 +316,35 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
     if (!isPrepaid) {
       setPlacingOrder(true);
       setCheckoutError(null);
+      // Generated here, not read back: the orders table allows anonymous INSERT
+      // but exposes no SELECT policy, and an INSERT ... RETURNING under RLS fails
+      // the whole statement when the new row is not selectable.
+      const orderNumber = buildOrderNumber();
       try {
-        const placeCodOrder = (orderNumber: string) =>
-          supabase
-            .from('orders')
-            .insert({
-              order_number: orderNumber,
-              customer_name: formData.name.trim(),
-              phone: formData.phone.trim(),
-              email: formData.email.trim() || null,
-              address: fullAddress,
-              total_amount: subtotal,
-              status: 'Pending',
-              payment_method: 'COD',
-              advance_paid: 0,
-              cod_remaining: subtotal,
-              items: orderItems,
-            })
-            .select('order_number')
-            .single();
+        const { error } = await supabase.from('orders').insert({
+          order_number: orderNumber,
+          customer_name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim() || null,
+          address: fullAddress,
+          total_amount: subtotal,
+          status: 'Pending',
+          payment_method: 'COD',
+          advance_paid: 0,
+          cod_remaining: subtotal,
+          items: orderItems,
+        });
 
-        let { data: created, error } = await placeCodOrder(buildOrderNumber());
-        // A random 6-digit display number can collide; retry with a fresh one
-        // rather than fail a customer who has already filled the form.
-        if (error?.message.includes('order_number')) {
-          ({ data: created, error } = await placeCodOrder(buildOrderNumber()));
-        }
         if (error) {
-          console.error('COD order failed:', error.message);
-          setCheckoutError('Could not place your order. Please try again or contact us on WhatsApp.');
+          console.error('COD order failed:', error.message, error);
+          // TODO(debug): raw message surfaced temporarily to diagnose COD failures.
+          setCheckoutError(`Could not place your order: ${error.message}`);
           return;
         }
 
         setOrderSuccess(true);
         setTimeout(() => {
-          openWhatsApp(created?.order_number ?? '—');
+          openWhatsApp(orderNumber);
           clearCart();
         }, 1500);
       } catch (err) {
