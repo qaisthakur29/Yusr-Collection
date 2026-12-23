@@ -550,7 +550,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               </div>
               <h3 className="font-heading font-bold text-xl uppercase mb-2">Alhamdulillah! Order Initiated</h3>
               <p className="text-sm text-[#666666] mb-6 font-body">
-                We are opening WhatsApp with your order details so our team can immediately confirm printing and dispatch.
+                We are opening WhatsApp with your order details so our team can immediately confirm processing and dispatch.
               </p>
               <button
                 onClick={() => {
