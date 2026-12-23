@@ -1,6 +1,6 @@
 // Verifies a Razorpay payment (HMAC-SHA256), confirms the captured amount against
-// the server-priced Pending order, then records either prepaid payment or the
-// COD advance using the service role key.
+// the server-priced Pending order, then marks the order Paid using the service
+// role key.
 //
 // The browser never sees the secret, never chooses the amount, and never decides
 // the status.
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
     const payment = await payRes.json();
 
     // An authorized payment is not yet money collected. Only a captured payment
-    // can complete prepaid checkout or count as the COD advance.
+    // can complete prepaid checkout.
     const settled = payment?.status === 'captured';
     if (!settled || payment?.order_id !== orderId) {
       console.error('verify-razorpay-payment: payment not settled', payment?.status);
@@ -138,9 +138,7 @@ Deno.serve(async (req) => {
     // order. Its `total_amount` is what the customer was expected to pay.
     const { data: pending, error: lookupError } = await admin
       .from('orders')
-      .select(
-        'id, order_number, status, total_amount, payment_method, advance_paid, cod_remaining, advance_payment_id, razorpay_payment_id',
-      )
+      .select('id, order_number, status, total_amount, razorpay_payment_id')
       .eq('razorpay_order_id', orderId)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -155,33 +153,27 @@ Deno.serve(async (req) => {
       return json({ error: 'Order not found' }, 404, headers);
     }
 
-    const isCod = String(pending.payment_method).toUpperCase() === 'COD';
-    const existingPaymentId = isCod ? pending.advance_payment_id : pending.razorpay_payment_id;
-    const alreadyVerified = existingPaymentId === paymentId;
-
     // Browser retry / duplicate callback: report success only when this exact
     // payment was already recorded for this order.
-    if (alreadyVerified) {
+    if (pending.razorpay_payment_id === paymentId) {
       return json(
         {
           success: true,
           order_id: pending.id,
           order_number: pending.order_number ?? null,
           total_amount: Number(pending.total_amount),
-          advance_paid: isCod ? Number(pending.advance_paid) : 0,
-          cod_remaining: isCod ? Number(pending.cod_remaining) : 0,
         },
         200,
         headers,
       );
     }
-    if (existingPaymentId || (!isCod && pending.status === 'Paid')) {
+    if (pending.razorpay_payment_id || pending.status === 'Paid') {
       return json({ error: 'A different payment is already recorded for this order' }, 409, headers);
     }
 
-    // Step 4: prepaid pays its discounted order total; COD pays only the fixed
-    // advance. Neither amount is accepted from the browser.
-    const expectedRupees = isCod ? 200 : Number(pending.total_amount);
+    // Step 4: the customer pays the discounted order total. The amount is never
+    // accepted from the browser.
+    const expectedRupees = Number(pending.total_amount);
     const expectedPaise = Math.round(expectedRupees * 100);
     if (!Number.isFinite(expectedPaise) || amountPaise !== expectedPaise) {
       console.error('verify-razorpay-payment: amount mismatch', {
@@ -193,24 +185,14 @@ Deno.serve(async (req) => {
       return json({ error: 'Payment amount does not match the order' }, 400, headers);
     }
 
-    // Step 5: persist only verified payment facts. COD remains Pending until
-    // fulfillment, while its advance is recorded separately from the COD balance.
-    let updateQuery = admin
+    // Step 5: persist only verified payment facts.
+    const { data: updated, error: updateError } = await admin
       .from('orders')
-      .update(
-        isCod
-          ? { advance_paid: 200, cod_remaining: Number(pending.total_amount) - 200, advance_payment_id: paymentId }
-          : { status: 'Paid', razorpay_payment_id: paymentId },
-      )
+      .update({ status: 'Paid', razorpay_payment_id: paymentId })
       .eq('id', pending.id)
-      .eq('status', 'Pending');
-
-    updateQuery = isCod
-      ? updateQuery.is('advance_payment_id', null)
-      : updateQuery.is('razorpay_payment_id', null);
-
-    const { data: updated, error: updateError } = await updateQuery
-      .select('id, order_number, total_amount, advance_paid, cod_remaining');
+      .eq('status', 'Pending')
+      .is('razorpay_payment_id', null)
+      .select('id, order_number, total_amount');
 
     if (updateError) {
       if (updateError.code === '23505') {
@@ -232,8 +214,6 @@ Deno.serve(async (req) => {
         order_id: updated[0].id,
         order_number: updated[0].order_number ?? null,
         total_amount: Number(updated[0].total_amount),
-        advance_paid: isCod ? Number(updated[0].advance_paid) : 0,
-        cod_remaining: isCod ? Number(updated[0].cod_remaining) : 0,
       },
       200,
       headers,

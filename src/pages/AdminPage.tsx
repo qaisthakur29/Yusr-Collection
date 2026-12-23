@@ -38,9 +38,6 @@ type AdminOrder = {
   email: string | null;
   address: string;
   total_amount: number | string;
-  advance_paid: number | string;
-  cod_remaining: number | string;
-  advance_payment_id: string | null;
   status: string;
   payment_method: string | null;
   razorpay_payment_id: string | null;
@@ -536,20 +533,17 @@ export function AdminPage() {
                   <th className="p-3">Date</th>
                   <th className="p-3">Customer</th>
                   <th className="p-3">Total</th>
-                  <th className="p-3">Advance Paid</th>
-                  <th className="p-3">COD Balance</th>
                   <th className="p-3">Payment</th>
-                  <th className="p-3">Advance Pay ID</th>
                   <th className="p-3">Status</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {ordersLoading && (
-                  <tr><td colSpan={10} className="p-3 text-center text-gray-500">Loading orders…</td></tr>
+                  <tr><td colSpan={7} className="p-3 text-center text-gray-500">Loading orders…</td></tr>
                 )}
                 {!ordersLoading && orders.length === 0 && (
-                  <tr><td colSpan={10} className="p-3 text-center text-gray-500">No orders yet.</td></tr>
+                  <tr><td colSpan={7} className="p-3 text-center text-gray-500">No orders yet.</td></tr>
                 )}
                 {orders.map((o) => (
                   <tr key={o.id} className="border-t border-[#E5E5E5]">
@@ -557,18 +551,7 @@ export function AdminPage() {
                     <td className="p-3">{new Date(o.created_at).toLocaleDateString()}</td>
                     <td className="p-3">{o.customer_name} <br/><span className="text-xs text-gray-500">{o.phone}</span></td>
                     <td className="p-3 font-semibold tabular-nums whitespace-nowrap">{formatRupees(o.total_amount)}</td>
-                    <td className="p-3 tabular-nums whitespace-nowrap">
-                      {isCodOrder(o) ? (
-                        <span className="font-semibold text-emerald-700">{formatRupees(o.advance_paid)}</span>
-                      ) : '—'}
-                    </td>
-                    <td className="p-3 tabular-nums whitespace-nowrap">
-                      {isCodOrder(o) ? (
-                        <span className="font-semibold text-[#B71C1C]">{formatRupees(o.cod_remaining)}</span>
-                      ) : '—'}
-                    </td>
                     <td className="p-3 text-xs uppercase font-bold">{o.payment_method ?? '—'}</td>
-                    <td className="p-3 text-xs font-mono break-all max-w-[160px] text-gray-600">{o.advance_payment_id ?? '—'}</td>
                     <td className="p-3 uppercase text-xs font-bold">{o.status}</td>
                     <td className="p-3">
                       <div className="flex justify-end gap-2">
@@ -752,27 +735,17 @@ export function AdminPage() {
               <Detail label="Email" value={selectedOrder.email} />
               <Detail label="Full Address" value={selectedOrder.address} />
 
-              {/* COD orders split into an upfront advance and a cash balance, so
-                  they get their own summary block instead of a single amount. */}
-              {isCodOrder(selectedOrder) ? (
-                <div className="bg-[#ECFDF5] border border-[#10B981] rounded-md p-3 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                    COD Payment Summary
-                  </div>
-                  <Detail label="Total Amount" value={formatRupees(selectedOrder.total_amount)} />
-                  <Detail label="Advance Paid" value={formatRupees(selectedOrder.advance_paid)} />
-                  <Detail label="COD Balance" value={formatRupees(selectedOrder.cod_remaining)} />
-                  <Detail label="Advance Payment ID" value={selectedOrder.advance_payment_id} />
+              {/* COD collects nothing up front, so it gets no advance/balance split. */}
+              <div className="bg-[#F7F4EE] border border-[#C2A77A] rounded-md p-3 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+                  Payment Summary
                 </div>
-              ) : (
-                <div className="bg-[#F7F4EE] border border-[#C2A77A] rounded-md p-3 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
-                    Payment Summary
-                  </div>
-                  <Detail label="Total Amount" value={formatRupees(selectedOrder.total_amount)} />
-                  <Detail label="Razorpay Payment ID" value={selectedOrder.razorpay_payment_id} />
-                </div>
-              )}
+                <Detail label="Total Amount" value={formatRupees(selectedOrder.total_amount)} />
+                <Detail
+                  label="Razorpay Payment ID"
+                  value={isCodOrder(selectedOrder) ? 'Not applicable (COD)' : selectedOrder.razorpay_payment_id}
+                />
+              </div>
 
               <Detail label="Payment Method" value={selectedOrder.payment_method} />
               <Detail label="Status" value={selectedOrder.status} />

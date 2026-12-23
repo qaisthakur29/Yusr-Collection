@@ -20,7 +20,9 @@ declare global {
 }
 
 const PREPAID_DISCOUNT = 100;
-const COD_ADVANCE = 200;
+
+// Short, human-shareable display id; rows are keyed by their uuid internally.
+const buildOrderNumber = () => `YUSR-${Math.floor(100000 + Math.random() * 900000)}`;
 
 // Trust logos for the prepaid card and the Buy Now CTA: four wallet marks shown
 // as overlapping circles (Shiprocket/Hizbah style). Images only — no text pills.
@@ -227,7 +229,6 @@ export function CartDrawer() {
   const isPrepaid = formData.paymentMethod === 'prepaid';
   const prepaidDiscount = isPrepaid ? PREPAID_DISCOUNT : 0;
   const orderTotal = isPrepaid ? Math.max(0, subtotal - prepaidDiscount) : subtotal;
-  const codRemaining = Math.max(0, subtotal - COD_ADVANCE);
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const pixelLines: PixelLine[] = items.map((item) => ({
@@ -269,39 +270,38 @@ export function CartDrawer() {
       alert('Please fill in all required shipping fields.');
       return;
     }
-    if (!isPrepaid && subtotal <= COD_ADVANCE) {
-      setCheckoutError(`Partial COD requires an order total above ₹${COD_ADVANCE}. Please choose Prepaid or add another item.`);
-      return;
-    }
 
     const fullAddress = [formData.address, formData.city, formData.state, formData.pincode]
       .map((part) => part.trim())
       .filter(Boolean)
       .join(', ');
 
+    const orderItems = items.map((item) => ({
+      id: item.product.id,
+      name: item.product.name,
+      size: item.size,
+      quantity: item.quantity,
+      price: item.product.price,
+    }));
+
     const orderItemsSummary = items
       .map((i) => `• ${i.product.name} (Size: ${i.size}, Qty: ${i.quantity}) - ₹${i.product.price * i.quantity}`)
       .join('\n');
 
-    const openWhatsApp = (
-      orderNumber: string,
-      paymentId: string,
-      paymentSummary: { total_amount?: number; advance_paid?: number; cod_remaining?: number },
-    ) => {
-      const confirmedTotal = Number.isFinite(paymentSummary.total_amount)
-        ? paymentSummary.total_amount
-        : orderTotal;
+    const openWhatsApp = (orderNumber: string, razorpayPaymentId?: string) => {
       const paymentDetails = isPrepaid
-        ? `💳 *Payment:* Prepaid (UPI / Card - ₹${PREPAID_DISCOUNT} Off)\n💰 *Total:* ₹${confirmedTotal}`
-        : `💳 *Payment:* COD (Partial Advance 200)\n💰 *Total:* ₹${confirmedTotal} | *Advance Paid:* ₹${paymentSummary.advance_paid ?? COD_ADVANCE} | *COD Balance:* ₹${paymentSummary.cod_remaining ?? codRemaining}`;
+        ? `💳 *Payment:* Prepaid (UPI / Card - ₹${PREPAID_DISCOUNT} Off)\n💰 *Total:* ₹${orderTotal}`
+        : `💳 *Payment:* COD (Cash on Delivery — pay ₹${orderTotal} on delivery)`;
+      const paymentIdLine = razorpayPaymentId
+        ? `\n🧾 *Razorpay Payment ID:* ${razorpayPaymentId}`
+        : '';
       const msg = `Salam! I would like to place an order on Yusr Collection:
 
 📦 *Order ID:* ${orderNumber}
 👤 *Name:* ${formData.name}
 📞 *Phone:* ${formData.phone}
 📍 *Address:* ${fullAddress}
-${paymentDetails}
-🧾 *${isPrepaid ? 'Razorpay Payment ID' : 'Advance Payment ID'}:* ${paymentId}
+${paymentDetails}${paymentIdLine}
 
 🛍️ *Items:*
 ${orderItemsSummary}
@@ -310,6 +310,59 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
       window.open(`https://wa.me/919326184407?text=${encodeURIComponent(msg)}`, '_blank');
     };
+
+    // Cash on Delivery takes no gateway payment: the order is recorded straight
+    // away and the owner is notified by the orders INSERT trigger.
+    if (!isPrepaid) {
+      setPlacingOrder(true);
+      setCheckoutError(null);
+      try {
+        const placeCodOrder = (orderNumber: string) =>
+          supabase
+            .from('orders')
+            .insert({
+              order_number: orderNumber,
+              customer_name: formData.name.trim(),
+              phone: formData.phone.trim(),
+              email: formData.email.trim() || null,
+              address: fullAddress,
+              total_amount: subtotal,
+              status: 'Pending',
+              payment_method: 'COD',
+              advance_paid: 0,
+              cod_remaining: subtotal,
+              items: orderItems,
+            })
+            .select('order_number')
+            .single();
+
+        let { data: created, error } = await placeCodOrder(buildOrderNumber());
+        // A random 6-digit display number can collide; retry with a fresh one
+        // rather than fail a customer who has already filled the form.
+        if (error?.message.includes('order_number')) {
+          ({ data: created, error } = await placeCodOrder(buildOrderNumber()));
+        }
+        if (error) {
+          console.error('COD order failed:', error.message);
+          setCheckoutError('Could not place your order. Please try again or contact us on WhatsApp.');
+          return;
+        }
+
+        setOrderSuccess(true);
+        setTimeout(() => {
+          openWhatsApp(created?.order_number ?? '—');
+          clearCart();
+        }, 1500);
+      } catch (err) {
+        console.error('COD checkout failed:', err);
+        setCheckoutError(
+          'Something went wrong while placing your order. Please try again or contact us on WhatsApp.',
+        );
+      } finally {
+        setPlacingOrder(false);
+      }
+      return;
+    }
 
     setPlacingOrder(true);
     setCheckoutError(null);
@@ -322,12 +375,11 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
     let pendingRazorpayOrderId: string | null = null;
 
     try {
-      // Both methods use the server-priced Razorpay flow. COD charges only its
-      // advance; the full order total and cash balance are stored separately.
+      // Prepaid is the only gateway path: the amount is priced server-side.
       const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
         body: {
           items: items.map((item) => ({ id: item.product.id, quantity: item.quantity, size: item.size })),
-          payment_method: isPrepaid ? 'Prepaid' : 'COD',
+          payment_method: 'Prepaid',
           customer_name: formData.name.trim(),
           phone: formData.phone.trim(),
           email: formData.email.trim(),
@@ -352,7 +404,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
         amount: data.amount,
         currency: 'INR',
         name: 'Yusr Collection',
-        description: isPrepaid ? 'Prepaid order' : 'COD advance payment',
+        description: 'Prepaid order',
         order_id: data.order_id,
         prefill: {
           name: formData.name,
@@ -390,28 +442,15 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           }
 
           setOrderSuccess(true);
-          // COD is not a revenue-bearing Purchase conversion: only its advance
-          // was collected, so count Purchases only for fully prepaid orders.
-          if (isPrepaid) {
-            const confirmedTotal = Number(verified.total_amount ?? orderTotal);
-            trackPurchase(pixelLines, confirmedTotal);
-            trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
-          }
+          const confirmedTotal = Number.isFinite(Number(verified.total_amount))
+            ? Number(verified.total_amount)
+            : orderTotal;
+          trackPurchase(pixelLines, confirmedTotal);
+          trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
           setTimeout(() => {
             openWhatsApp(
               verified.order_number ?? data.order_number ?? '—',
               response.razorpay_payment_id,
-              {
-                total_amount: Number.isFinite(Number(verified.total_amount))
-                  ? Number(verified.total_amount)
-                  : orderTotal,
-                advance_paid: Number.isFinite(Number(verified.advance_paid))
-                  ? Number(verified.advance_paid)
-                  : 0,
-                cod_remaining: Number.isFinite(Number(verified.cod_remaining))
-                  ? Number(verified.cod_remaining)
-                  : codRemaining,
-              },
             );
             clearCart();
           }, 1500);
@@ -428,8 +467,8 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
             // The customer abandoned checkout, so the 'Pending' row
             // create-razorpay-order wrote is an orphan. Best-effort cleanup: the
-            // function only deletes this exact Pending Razorpay order when neither
-            // prepaid nor COD advance payment has been verified.
+            // function only deletes this exact Pending Razorpay order while it is
+            // still unpaid.
             void supabase.functions
               .invoke('delete-pending-order', { body: { razorpay_order_id: data.order_id } })
               .catch(() => {});
@@ -677,10 +716,10 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
                         className="accent-[#666666]"
                       />
-                      <span className="font-heading font-bold text-xs uppercase">COD (Partial Advance ₹{COD_ADVANCE})</span>
+                      <span className="font-heading font-bold text-xs uppercase">COD (Cash on Delivery)</span>
                     </div>
                     <span className="text-xs text-gray-600 mt-2">
-                      Pay ₹{COD_ADVANCE} now via UPI + rest as Cash on Delivery
+                      Pay ₹{subtotal} on delivery
                     </span>
                     <span className="text-xs text-gray-500 mt-1">Slower dispatch (7-14 days)</span>
                   </label>
@@ -697,22 +736,11 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   <span className="text-[15px] font-semibold text-neutral-900">Items Total</span>
                   <span className="text-base font-bold tabular-nums">₹{subtotal}</span>
                 </div>
-                {isPrepaid ? (
+                {isPrepaid && (
                   <div className="flex justify-between gap-3">
                     <span className="text-[15px] font-semibold text-neutral-900">Prepaid Discount</span>
                     <span className="text-base font-bold tabular-nums text-[#059669]">-₹{prepaidDiscount}</span>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex justify-between gap-3">
-                      <span className="text-[15px] font-semibold text-neutral-900">Partial Advance</span>
-                      <span className="text-base font-bold tabular-nums text-[#C62828]">₹{COD_ADVANCE}</span>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <span className="text-[15px] font-semibold text-neutral-900">COD Balance</span>
-                      <span className="text-base font-bold tabular-nums">₹{codRemaining}</span>
-                    </div>
-                  </>
                 )}
                 <div className="flex justify-between gap-3">
                   <span className="text-[15px] font-semibold text-neutral-900">Shipping</span>

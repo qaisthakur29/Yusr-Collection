@@ -60,10 +60,9 @@ const MAX_RUPEES = 100000;
 // Keeps one request from fanning out into an unbounded price lookup.
 const MAX_DISTINCT_ITEMS = 20;
 const MAX_QTY_PER_ITEM = 10;
-// Checkout amounts stay server-authoritative. COD's advance is a payment toward
-// the full order total; prepaid pays the full total less the fixed discount.
+// Checkout amounts stay server-authoritative: prepaid pays the full catalogue
+// total less the fixed discount.
 const PREPAID_DISCOUNT_RUPEES = 100;
-const COD_ADVANCE_RUPEES = 200;
 
 interface CartItem {
   id: string;
@@ -120,10 +119,11 @@ Deno.serve(async (req) => {
 
     const items = parseItems(body?.items);
     if (!items) return json({ error: 'Invalid cart' }, 400, headers);
-    // Older storefront bundles omitted the field; keep those in-flight sessions
-    // on the prepaid path while the new checkout rolls out.
-    const paymentMethod = body?.payment_method ?? 'Prepaid';
-    if (paymentMethod !== 'Prepaid' && paymentMethod !== 'COD') {
+    // COD never reaches Razorpay (it is inserted by the storefront), so this
+    // function only serves prepaid. Rejecting anything else stops a stale client
+    // from being charged the full total on a COD-intended checkout.
+    const paymentMethod = String(body?.payment_method ?? 'Prepaid').trim();
+    if (paymentMethod.toLowerCase() !== 'prepaid') {
       return json({ error: 'Invalid payment method' }, 400, headers);
     }
 
@@ -183,17 +183,8 @@ Deno.serve(async (req) => {
       price: priceById.get(item.id) ?? null,
     }));
 
-    const orderTotal = paymentMethod === 'Prepaid'
-      ? Math.max(0, itemsTotal - PREPAID_DISCOUNT_RUPEES)
-      : itemsTotal;
-    const amountRupees = paymentMethod === 'COD' ? COD_ADVANCE_RUPEES : orderTotal;
-    if (paymentMethod === 'COD' && orderTotal <= COD_ADVANCE_RUPEES) {
-      return json(
-        { error: 'COD orders must total more than the ₹200 advance' },
-        400,
-        headers,
-      );
-    }
+    const orderTotal = Math.max(0, itemsTotal - PREPAID_DISCOUNT_RUPEES);
+    const amountRupees = orderTotal;
     if (amountRupees < MIN_RUPEES) {
       return json({ error: 'Invalid amount', min_amount: MIN_RUPEES }, 400, headers);
     }
@@ -249,11 +240,9 @@ Deno.serve(async (req) => {
           address,
           total_amount: orderTotal,
           status: 'Pending',
-          payment_method: paymentMethod,
+          payment_method: 'Prepaid',
           razorpay_order_id: data.id,
           items: orderItems,
-          advance_paid: 0,
-          cod_remaining: paymentMethod === 'COD' ? orderTotal - COD_ADVANCE_RUPEES : 0,
         })
         .select('order_number')
         .single();
@@ -278,10 +267,8 @@ Deno.serve(async (req) => {
         amount: data.amount,
         currency: data.currency,
         order_number: pending?.order_number ?? null,
-        payment_method: paymentMethod,
+        payment_method: 'Prepaid',
         total_amount: orderTotal,
-        advance_amount: paymentMethod === 'COD' ? COD_ADVANCE_RUPEES : 0,
-        cod_remaining: paymentMethod === 'COD' ? orderTotal - COD_ADVANCE_RUPEES : 0,
       },
       200,
       headers,

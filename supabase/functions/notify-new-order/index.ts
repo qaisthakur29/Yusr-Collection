@@ -1,8 +1,9 @@
-// Emails the store owner after Razorpay verification updates the order payment ID.
+// Emails the store owner when a real order lands.
 //
-// Wired to a Postgres trigger that fires after the verified payment update and
-// POSTs the row as `record`. The payload comes from Postgres itself, so these
-// fields are the source of truth and this function only formats them for Resend.
+// Wired to Postgres triggers: COD is inserted as a real order by the storefront,
+// while prepaid only becomes real once Razorpay verification sets its payment id.
+// The payload comes from Postgres itself, so these fields are the source of truth
+// and this function only formats them for Resend.
 //
 // Required secret: RESEND_API_KEY.
 // Optional secret: RESEND_FROM (defaults to a sender on the verified domain).
@@ -78,21 +79,6 @@ Deno.serve(async (req) => {
     const paymentMethod =
       String(record.payment_method ?? '').toUpperCase() === 'COD' ? 'COD' : 'Prepaid';
     const total = formatAmount(record.total_amount);
-    const paymentRows = paymentMethod === 'COD'
-      ? `
-              <tr>
-                <td style="padding:6px 0; color:#666666;">Advance paid</td>
-                <td style="padding:6px 0; font-weight:700;">${formatAmount(record.advance_paid)}</td>
-              </tr>
-              <tr>
-                <td style="padding:6px 0; color:#666666;">COD balance</td>
-                <td style="padding:6px 0; font-weight:700;">${formatAmount(record.cod_remaining)}</td>
-              </tr>
-              <tr>
-                <td style="padding:6px 0; color:#666666;">Advance payment ID</td>
-                <td style="padding:6px 0; font-weight:700; word-break:break-all;">${escapeHtml(record.advance_payment_id)}</td>
-              </tr>`
-      : '';
     const itemsHtml = renderItems(record.items);
 
     const html = `
@@ -121,7 +107,6 @@ Deno.serve(async (req) => {
                 <td style="padding:6px 0; color:#666666;">Payment</td>
                 <td style="padding:6px 0; font-weight:700;">${paymentMethod}</td>
               </tr>
-              ${paymentRows}
             </table>
             <div style="margin-top:20px; padding-top:16px; border-top:1px solid #E5E5E5;">
               <div style="color:#666666; font-size:12px; letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">

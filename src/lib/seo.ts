@@ -120,7 +120,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'Do you offer Cash on Delivery (COD)?',
-    a: 'Yes, partial COD is available across India with a ₹200 UPI advance and the remaining balance payable on delivery. Prepaid orders (UPI/Card) receive a ₹100 discount and faster dispatch.',
+    a: 'Yes, Cash on Delivery is available across India — pay the full order amount in cash when it is delivered. Prepaid orders (UPI/Card) receive a ₹100 discount and faster dispatch.',
   },
   {
     q: 'How do I choose the right size?',
