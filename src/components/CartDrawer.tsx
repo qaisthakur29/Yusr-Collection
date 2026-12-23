@@ -705,7 +705,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                   </label>
 
                   <label
-                    className="flex flex-col p-4 bg-white border border-gray-300 cursor-pointer rounded-lg transition-colors hover:border-gray-400"
+                    className="flex flex-col p-4 bg-white border border-red-200 cursor-pointer rounded-lg transition-colors hover:border-red-300"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -716,9 +716,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
                         onChange={() => setFormData({ ...formData, paymentMethod: 'cod' })}
                         className="accent-[#666666]"
                       />
-                      <span className="font-heading font-bold text-xs uppercase">COD (Cash on Delivery)</span>
+                      <span className="font-heading font-bold text-xs uppercase text-[#C62828]">COD (Cash on Delivery)</span>
                     </div>
-                    <span className="text-xs text-gray-600 mt-2">
+                    <span className="text-xs text-[#C62828] mt-2">
                       Pay ₹{subtotal} on delivery
                     </span>
                     <span className="text-xs text-gray-500 mt-1">Slower dispatch (7-14 days)</span>
