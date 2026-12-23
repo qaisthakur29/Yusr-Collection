@@ -337,8 +337,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
         if (error) {
           console.error('COD order failed:', error.message, error);
-          // TODO(debug): raw message surfaced temporarily to diagnose COD failures.
-          setCheckoutError(`Could not place your order: ${error.message}`);
+          setCheckoutError('Could not place your order. Please try again or contact us on WhatsApp.');
           return;
         }
 
