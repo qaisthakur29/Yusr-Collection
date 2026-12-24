@@ -9,6 +9,8 @@
 //
 // Required secret: META_CAPI_ACCESS_TOKEN.
 // Optional secret: META_PIXEL_ID (defaults to the store's pixel).
+// Optional secret: META_CAPI_TEST_EVENT_CODE — when set, events are tagged so
+// they appear in Events Manager > Test Events. Clear it after verifying.
 
 const GRAPH_VERSION = 'v21.0';
 const DEFAULT_PIXEL_ID = '2383915162384483';
@@ -155,6 +157,8 @@ Deno.serve(async (req) => {
   try {
     const pixelId = Deno.env.get('META_PIXEL_ID') ?? DEFAULT_PIXEL_ID;
     const accessToken = Deno.env.get('META_CAPI_ACCESS_TOKEN');
+    // Opt-in testing aid: only present while META_CAPI_TEST_EVENT_CODE is set.
+    const testEventCode = Deno.env.get('META_CAPI_TEST_EVENT_CODE') ?? null;
     if (!PIXEL_ID.test(pixelId) || !accessToken) {
       console.error('meta-capi: missing or invalid server configuration');
       return json({ error: 'Server configuration error' }, 500, headers);
@@ -195,7 +199,7 @@ Deno.serve(async (req) => {
     if (clientIp) hashed.client_ip_address = clientIp;
     if (clientUserAgent) hashed.client_user_agent = clientUserAgent;
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       data: [
         {
           event_name: eventName,
@@ -207,6 +211,7 @@ Deno.serve(async (req) => {
         },
       ],
     };
+    if (testEventCode) payload.test_event_code = testEventCode;
 
     const graphUrl = `https://graph.facebook.com/${GRAPH_VERSION}/${pixelId}/events`;
     const response = await fetch(graphUrl, {
