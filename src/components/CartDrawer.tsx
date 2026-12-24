@@ -238,6 +238,17 @@ export function CartDrawer() {
     quantity: item.quantity,
   }));
 
+  // Customer identity for the server-side Purchase event. The meta-capi function
+  // hashes every field before it reaches Meta. First word is the given name, the
+  // remainder is the family name.
+  const nameTokens = formData.name.trim().split(/\s+/).filter(Boolean);
+  const capiUserData = {
+    email: formData.email.trim() || null,
+    phone: formData.phone.trim() || null,
+    firstName: nameTokens[0] ?? null,
+    lastName: nameTokens.slice(1).join(' ') || null,
+  };
+
   // Moving into checkout claims a second history entry so the back gesture
   // returns to the items list. Without it, back would close the whole drawer.
   const enterCheckout = () => {
@@ -342,6 +353,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
         }
 
         setOrderSuccess(true);
+        // Purchase fires only now — after the order row is actually recorded —
+        // never on page load. Value is the COD total (no prepaid discount).
+        trackPurchase(pixelLines, orderTotal, capiUserData);
         setTimeout(() => {
           openWhatsApp(orderNumber);
           clearCart();
@@ -438,7 +452,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           const confirmedTotal = Number.isFinite(Number(verified.total_amount))
             ? Number(verified.total_amount)
             : orderTotal;
-          trackPurchase(pixelLines, confirmedTotal);
+          trackPurchase(pixelLines, confirmedTotal, capiUserData);
           trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
           setTimeout(() => {
             openWhatsApp(

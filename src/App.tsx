@@ -6,7 +6,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { FloatingLetters } from './components/FloatingLetters';
 import { HomePage } from './pages/HomePage';
 import { Product, fetchProductBySlug, fetchProductsFromDB } from './data/products';
-import { trackPageView } from './lib/metaPixel';
+import { trackInitialPageView, trackPageView } from './lib/metaPixel';
 import { applyNotFoundSeo, applyProductSeo, applyStaticSeo, isKnownRoute } from './lib/seo';
 
 declare global {
@@ -67,11 +67,14 @@ export default function App() {
 
   // The Meta Pixel base code in index.html already fires PageView for the initial
   // load, and GA4's gtag('config') there sends the matching initial page_view, so
-  // skip the first run of this effect and only track SPA route changes after it.
+  // skip the browser copy on the first run and only track SPA route changes after
+  // it. The server-side (Conversions API) twin of that initial PageView still has
+  // to be sent here, reusing the event_id the base code generated inline.
   const hasTrackedInitialPageView = useRef(false);
   useEffect(() => {
     if (!hasTrackedInitialPageView.current) {
       hasTrackedInitialPageView.current = true;
+      trackInitialPageView();
       return;
     }
     trackPageView();

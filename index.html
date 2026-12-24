@@ -37,7 +37,20 @@
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '2383915162384483');
-      fbq('track', 'PageView');
+      // Generate the PageView event_id inline so the server-side Conversions API
+      // copy (sent by src/lib/metaPixel.ts) can reuse it and Meta deduplicates the
+      // two instead of counting the initial view twice.
+      (function () {
+        var id;
+        try {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : 'pv-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        } catch (e) {
+          id = 'pv-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        }
+        window.__fbPageViewId = id;
+        fbq('track', 'PageView', {}, { eventID: id });
+      })();
     </script>
     <!-- End Meta Pixel Code -->
 

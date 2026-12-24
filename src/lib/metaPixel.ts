@@ -28,6 +28,11 @@ declare global {
     __fbEventsLoaded?: boolean;
     /** Set by the base code when `fbevents.js` fails to download. */
     __fbEventsError?: boolean;
+    /**
+     * Event id generated inline in index.html for the initial browser PageView,
+     * so the matching server-side copy can reuse it and Meta deduplicates the two.
+     */
+    __fbPageViewId?: string;
   }
 }
 
@@ -111,12 +116,133 @@ function whenPixelReady(fire: (fbq: Fbq) => void): void {
   poll();
 }
 
-// Queues a standard `fbq('track', ...)` call once the pixel is ready.
-function track(event: string, params?: Record<string, unknown>): void {
-  whenPixelReady((fbq) => {
-    if (params === undefined) fbq('track', event);
-    else fbq('track', event, params);
+// ---------------------------------------------------------------------------
+// Conversions API (server-side) mirror
+// ---------------------------------------------------------------------------
+//
+// Every Pixel event is mirrored to the `meta-capi` Edge Function with the SAME
+// event_id, so Meta deduplicates the two copies instead of counting each twice.
+// This is what lifts Event Match Quality: the server copy survives ad-blockers,
+// iOS tracking limits and the 7-day browser cookie window, and it carries the
+// hashed identifiers plus _fbp/_fbc the browser alone cannot supply.
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const CAPI_ENDPOINT = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/meta-capi` : null;
+
+// Stable first-party id for this browser, used as the CAPI `external_id`. Sent
+// as-is; the Edge Function hashes it before it reaches Meta.
+const EXTERNAL_ID_KEY = 'yusr_external_id';
+
+let hasReportedCapiFailure = false;
+function reportCapiFailure(reason: string): void {
+  if (hasReportedCapiFailure) return;
+  hasReportedCapiFailure = true;
+  console.error(
+    `[metaPixel] ${reason} Server-side (Conversions API) events are not being sent — ` +
+      'check the meta-capi function deployment and the META_CAPI_ACCESS_TOKEN secret.',
+  );
+}
+
+// UUID when the platform allows it (secure context), otherwise a unique-enough
+// fallback. Only uniqueness matters: it is the dedup key shared with Meta.
+function newEventId(): string {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+  } catch {
+    // Fall through to the time-based id below.
+  }
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function readCookie(name: string): string | null {
+  const pattern = new RegExp(`(?:^|; )${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=([^;]*)`);
+  const match = document.cookie.match(pattern);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function getExternalId(): string | null {
+  try {
+    const existing = window.localStorage.getItem(EXTERNAL_ID_KEY);
+    if (existing) return existing;
+    const created = newEventId();
+    window.localStorage.setItem(EXTERNAL_ID_KEY, created);
+    return created;
+  } catch {
+    // Private mode or storage disabled: events still send, just without this id.
+    return null;
+  }
+}
+
+export interface CapiUserData {
+  email?: string | null;
+  phone?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
+// Fire-and-forget: tracking must never block or break checkout. `keepalive`
+// keeps the request alive if the page happens to unload (e.g. the WhatsApp tab
+// opening on purchase). The IP and User-Agent are added by the Edge Function
+// from the request itself.
+function sendToCapi(
+  event: string,
+  eventId: string,
+  params: Record<string, unknown> | undefined,
+  userData: CapiUserData | undefined,
+): void {
+  if (!CAPI_ENDPOINT || !SUPABASE_ANON_KEY) {
+    reportCapiFailure('The Supabase endpoint is not configured (VITE_SUPABASE_URL / ANON_KEY).');
+    return;
+  }
+
+  const body = JSON.stringify({
+    event_name: event,
+    event_id: eventId,
+    user_data: {
+      email: userData?.email ?? null,
+      phone: userData?.phone ?? null,
+      first_name: userData?.firstName ?? null,
+      last_name: userData?.lastName ?? null,
+      external_id: getExternalId(),
+      fbp: readCookie('_fbp'),
+      fbc: readCookie('_fbc'),
+    },
+    custom_data: params ?? {},
   });
+
+  void fetch(CAPI_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+    keepalive: true,
+    body,
+  })
+    .then((res) => {
+      if (!res.ok) reportCapiFailure(`The meta-capi function responded with ${res.status}.`);
+    })
+    .catch(() => {
+      reportCapiFailure('The meta-capi function could not be reached.');
+    });
+}
+
+// Queues the browser `fbq('track', ...)` with the shared event_id and mirrors
+// the same event to the Conversions API.
+function track(event: string, params?: Record<string, unknown>, userData?: CapiUserData): void {
+  const eventId = newEventId();
+
+  whenPixelReady((fbq) => {
+    // The 4th argument is Meta's eventID, which pairs this browser copy with the
+    // server copy sent below.
+    fbq('track', event, params ?? {}, { eventID: eventId });
+  });
+
+  sendToCapi(event, eventId, params, userData);
 }
 
 export interface PixelLine {
@@ -141,6 +267,14 @@ function toContents(lines: PixelLine[]) {
 // every navigation after that.
 export function trackPageView(): void {
   track('PageView');
+}
+
+// Sends only the server-side twin of the initial browser PageView: the base code
+// in index.html fired that copy with an event_id it generated inline
+// (window.__fbPageViewId), so reusing it here lets Meta deduplicate the two.
+export function trackInitialPageView(): void {
+  const eventId = window.__fbPageViewId ?? newEventId();
+  sendToCapi('PageView', eventId, undefined, undefined);
 }
 
 export function trackViewContent(product: { id: string; name: string; price: number }): void {
@@ -180,13 +314,21 @@ export function trackInitiateCheckout(lines: PixelLine[], value: number): void {
   });
 }
 
-export function trackPurchase(lines: PixelLine[], value: number): void {
-  track('Purchase', {
-    content_ids: lines.map((line) => line.id),
-    contents: toContents(lines),
-    content_type: 'product',
-    num_items: lines.reduce((sum, line) => sum + line.quantity, 0),
-    currency: CURRENCY,
-    value,
-  });
+export function trackPurchase(
+  lines: PixelLine[],
+  value: number,
+  userData?: CapiUserData,
+): void {
+  track(
+    'Purchase',
+    {
+      content_ids: lines.map((line) => line.id),
+      contents: toContents(lines),
+      content_type: 'product',
+      num_items: lines.reduce((sum, line) => sum + line.quantity, 0),
+      currency: CURRENCY,
+      value,
+    },
+    userData,
+  );
 }
