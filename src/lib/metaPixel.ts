@@ -183,6 +183,42 @@ export interface CapiUserData {
   lastName?: string | null;
 }
 
+// Identity the customer has already given at checkout, kept on their own device.
+// Events that fire *before* checkout — AddToCart — can then carry the same hashed
+// match keys as Purchase instead of only the anonymous _fbp/_fbc, which is what
+// keeps their Event Match Quality on par.
+const CUSTOMER_KEY = 'yusr_customer';
+
+export function rememberCustomer(identity: CapiUserData): void {
+  const email = identity.email?.trim() || null;
+  const phone = identity.phone?.trim() || null;
+  if (!email && !phone) return;
+  try {
+    window.localStorage.setItem(
+      CUSTOMER_KEY,
+      JSON.stringify({
+        email,
+        phone,
+        firstName: identity.firstName?.trim() || null,
+        lastName: identity.lastName?.trim() || null,
+      }),
+    );
+  } catch {
+    // Storage disabled: later events simply keep the anonymous match keys.
+  }
+}
+
+function getRememberedCustomer(): CapiUserData | undefined {
+  try {
+    const raw = window.localStorage.getItem(CUSTOMER_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as CapiUserData;
+    return parsed?.email || parsed?.phone ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Fire-and-forget: tracking must never block or break checkout. `keepalive`
 // keeps the request alive if the page happens to unload (e.g. the WhatsApp tab
 // opening on purchase). The IP and User-Agent are added by the Edge Function
@@ -291,16 +327,22 @@ export function trackAddToCart(
   product: { id: string; name: string; price: number },
   quantity = 1,
 ): void {
-  track('AddToCart', {
-    content_ids: [product.id],
-    content_name: product.name,
-    content_type: 'product',
-    contents: toContents([
-      { id: product.id, name: product.name, price: product.price, quantity },
-    ]),
-    currency: CURRENCY,
-    value: product.price * quantity,
-  });
+  track(
+    'AddToCart',
+    {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      contents: toContents([
+        { id: product.id, name: product.name, price: product.price, quantity },
+      ]),
+      currency: CURRENCY,
+      value: product.price * quantity,
+    },
+    // Same match keys as Purchase, so the server-side AddToCart copy is not sent
+    // with an anonymous payload that Meta cannot match.
+    getRememberedCustomer(),
+  );
 }
 
 export function trackInitiateCheckout(lines: PixelLine[], value: number): void {

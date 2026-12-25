@@ -3,7 +3,12 @@ import { X, Plus, Minus, Trash2, ArrowRight, ShieldCheck, Check, ShoppingBag } f
 import { useCart } from '../context/CartContext';
 import { supabase } from '../lib/supabaseClient';
 import { optimizeImage, buildProductAlt } from '../lib/image';
-import { trackInitiateCheckout, trackPurchase, type PixelLine } from '../lib/metaPixel';
+import {
+  trackInitiateCheckout,
+  trackPurchase,
+  rememberCustomer,
+  type PixelLine,
+} from '../lib/metaPixel';
 import { trackGa4BeginCheckout, trackGa4Purchase } from '../lib/ga4';
 
 declare global {
@@ -356,6 +361,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
         // Purchase fires only now — after the order row is actually recorded —
         // never on page load. Value is the COD total (no prepaid discount).
         trackPurchase(pixelLines, orderTotal, capiUserData);
+        // Keep the identity on this device so later AddToCart events carry the
+        // same match keys.
+        rememberCustomer(capiUserData);
         setTimeout(() => {
           openWhatsApp(orderNumber);
           clearCart();
@@ -454,6 +462,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
             : orderTotal;
           trackPurchase(pixelLines, confirmedTotal, capiUserData);
           trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
+          // Keep the identity on this device so later AddToCart events carry the
+          // same match keys.
+          rememberCustomer(capiUserData);
           setTimeout(() => {
             openWhatsApp(
               verified.order_number ?? data.order_number ?? '—',
