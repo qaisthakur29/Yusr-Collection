@@ -229,6 +229,27 @@ export function CartDrawer() {
     setPlacingOrder(false);
   }, [isOpen]);
 
+  // Persist the identity the moment the customer types it on the checkout form —
+  // not only after a confirmed order — so AddToCart and InitiateCheckout (and any
+  // later visit on this device) carry the same hashed match keys as Purchase.
+  // Only complete-looking values are kept, so a half-typed email never becomes
+  // the identity Meta hashes.
+  useEffect(() => {
+    const email = formData.email.trim();
+    const phone = formData.phone.trim();
+    const emailValid = email.includes('@') && email.includes('.');
+    const phoneValid = phone.replace(/\D/g, '').length >= 10;
+    if (!emailValid && !phoneValid) return;
+
+    const nameTokens = formData.name.trim().split(/\s+/).filter(Boolean);
+    rememberCustomer({
+      email: emailValid ? email : null,
+      phone: phoneValid ? phone : null,
+      firstName: nameTokens[0] ?? null,
+      lastName: nameTokens.slice(1).join(' ') || null,
+    });
+  }, [formData.name, formData.email, formData.phone]);
+
   if (!isOpen) return null;
 
   const isPrepaid = formData.paymentMethod === 'prepaid';

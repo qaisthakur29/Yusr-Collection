@@ -15,7 +15,9 @@
 // swallowing it. The watchdog is also the only signal available when the inline
 // snippet itself was stripped and `fbq` never appeared at all.
 //
-// Nothing here depends on an npm package.
+// The only npm dependency is Meta's Conversions API Parameter Builder, used
+// solely to write the _fbc/_fbp cookies from the most reliable sources.
+import * as capiParamBuilderNamespace from 'meta-capi-param-builder-clientjs';
 
 declare global {
   interface Window {
@@ -183,6 +185,42 @@ export interface CapiUserData {
   lastName?: string | null;
 }
 
+// --- Conversions API Parameter Builder (client) -----------------------------
+//
+// The SDK writes the _fbp/_fbc cookies from the most reliable sources available:
+// the browser id the Pixel already assigned, the fbclid in the landing URL, and
+// — inside the Facebook/Instagram in-app browsers — a backup click id fetched
+// through Extended Browser Properties. Running it once per load is what lets the
+// server-side events carry an fbc/fbp the raw cookie alone cannot supply.
+
+interface CapiParamBuilder {
+  processAndCollectAllParams: (
+    url?: string | null,
+    getIpFn?: (() => string | Promise<string>) | null,
+  ) => Promise<Record<string, string>>;
+}
+
+// The package is a UMD bundle, so the API may land on the import namespace or on
+// its `default` depending on how the bundler unwraps it. Resolve whichever.
+const capiParamBuilder = (
+  (capiParamBuilderNamespace as { default?: CapiParamBuilder }).default ??
+  capiParamBuilderNamespace
+) as unknown as CapiParamBuilder | null;
+
+let clickIdsCollected = false;
+function ensureClickIdsCollected(): void {
+  if (clickIdsCollected) return;
+  clickIdsCollected = true;
+  try {
+    // Called once per load. The synchronous part writes _fbc (from the URL's
+    // fbclid) and _fbp before it returns; the awaited part adds the in-app
+    // backup click id. The result is read back from the cookies in sendToCapi.
+    void capiParamBuilder?.processAndCollectAllParams(window.location.href)?.catch(() => {});
+  } catch {
+    // SDK blocked or unavailable: the cookies the Pixel wrote are still read.
+  }
+}
+
 // Identity the customer has already given at checkout, kept on their own device.
 // Events that fire *before* checkout — AddToCart — can then carry the same hashed
 // match keys as Purchase instead of only the anonymous _fbp/_fbc, which is what
@@ -234,6 +272,10 @@ function sendToCapi(
     return;
   }
 
+  // Make sure the Parameter Builder has written _fbc/_fbp before we read them,
+  // so every event (not just Purchase) carries the strongest click/browser ids.
+  ensureClickIdsCollected();
+
   const body = JSON.stringify({
     event_name: event,
     event_id: eventId,
@@ -268,7 +310,10 @@ function sendToCapi(
 }
 
 // Queues the browser `fbq('track', ...)` with the shared event_id and mirrors
-// the same event to the Conversions API.
+// the same event to the Conversions API. When the caller has no identity to
+// pass (everything before a confirmed Purchase), the identity the customer has
+// already given on this device is used instead, so those events carry the same
+// hashed match keys rather than going out anonymous.
 function track(event: string, params?: Record<string, unknown>, userData?: CapiUserData): void {
   const eventId = newEventId();
 
@@ -278,7 +323,7 @@ function track(event: string, params?: Record<string, unknown>, userData?: CapiU
     fbq('track', event, params ?? {}, { eventID: eventId });
   });
 
-  sendToCapi(event, eventId, params, userData);
+  sendToCapi(event, eventId, params, userData ?? getRememberedCustomer());
 }
 
 export interface PixelLine {
@@ -327,22 +372,16 @@ export function trackAddToCart(
   product: { id: string; name: string; price: number },
   quantity = 1,
 ): void {
-  track(
-    'AddToCart',
-    {
-      content_ids: [product.id],
-      content_name: product.name,
-      content_type: 'product',
-      contents: toContents([
-        { id: product.id, name: product.name, price: product.price, quantity },
-      ]),
-      currency: CURRENCY,
-      value: product.price * quantity,
-    },
-    // Same match keys as Purchase, so the server-side AddToCart copy is not sent
-    // with an anonymous payload that Meta cannot match.
-    getRememberedCustomer(),
-  );
+  track('AddToCart', {
+    content_ids: [product.id],
+    content_name: product.name,
+    content_type: 'product',
+    contents: toContents([
+      { id: product.id, name: product.name, price: product.price, quantity },
+    ]),
+    currency: CURRENCY,
+    value: product.price * quantity,
+  });
 }
 
 export function trackInitiateCheckout(lines: PixelLine[], value: number): void {
