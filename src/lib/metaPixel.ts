@@ -279,6 +279,9 @@ function sendToCapi(
   const body = JSON.stringify({
     event_name: event,
     event_id: eventId,
+    // Full page URL the event happened on. Meta blocks events whose
+    // event_source_url is missing, so it must accompany every event.
+    event_source_url: window.location.href,
     user_data: {
       email: userData?.email ?? null,
       phone: userData?.phone ?? null,

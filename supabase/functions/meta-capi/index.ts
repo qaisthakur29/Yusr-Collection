@@ -14,6 +14,9 @@
 
 const GRAPH_VERSION = 'v21.0';
 const DEFAULT_PIXEL_ID = '2383915162384483';
+// Meta blocks events with no event_source_url, so every payload carries one;
+// this origin is the fallback when the client does not report the page URL.
+const DEFAULT_EVENT_SOURCE_URL = 'https://yusrcollection.store';
 
 // Only events the storefront actually sends; anything else is refused so this
 // function cannot be used as an open relay into the ad account.
@@ -100,6 +103,19 @@ function normalizeName(value: unknown): string | null {
   return clean(value, 60)?.toLowerCase() ?? null;
 }
 
+// The page URL is metadata Meta validates, so only an absolute http(s) URL is
+// accepted; anything else falls back to the store origin in the handler.
+function normalizeEventSourceUrl(value: unknown): string | null {
+  const raw = clean(value, 1024);
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 // Rebuilds custom_data from known fields only, bounded in size, so a tampered
 // client cannot push arbitrary payloads through the ad account.
 function sanitizeCustomData(value: unknown): Record<string, unknown> {
@@ -177,6 +193,9 @@ Deno.serve(async (req) => {
     // Read from the request, never the body: the client cannot spoof these.
     const clientIp = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || null;
     const clientUserAgent = req.headers.get('user-agent') ?? null;
+    // Always present, so Meta never blocks the event for a missing source URL.
+    const eventSourceUrl =
+      normalizeEventSourceUrl(body?.event_source_url) ?? DEFAULT_EVENT_SOURCE_URL;
 
     const userData = (body?.user_data ?? {}) as Record<string, unknown>;
     const email = normalizeEmail(userData.email);
@@ -205,6 +224,7 @@ Deno.serve(async (req) => {
           event_name: eventName,
           event_id: eventId,
           event_time: Math.floor(Date.now() / 1000),
+          event_source_url: eventSourceUrl,
           action_source: 'website',
           user_data: hashed,
           custom_data: sanitizeCustomData(body?.custom_data),
