@@ -5,7 +5,6 @@ import { supabase } from '../lib/supabaseClient';
 import { optimizeImage, buildProductAlt } from '../lib/image';
 import {
   trackInitiateCheckout,
-  trackAddPaymentInfo,
   trackPurchase,
   rememberCustomer,
   type PixelLine,
@@ -309,10 +308,6 @@ export function CartDrawer() {
       return;
     }
 
-    // AddPaymentInfo: the customer has committed their payment details. Fired
-    // once per submit, with the same value/contents as the rest of the funnel.
-    trackAddPaymentInfo(pixelLines, orderTotal);
-
     const fullAddress = [formData.address, formData.city, formData.state, formData.pincode]
       .map((part) => part.trim())
       .filter(Boolean)
@@ -385,8 +380,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
 
         setOrderSuccess(true);
         // Purchase fires only now — after the order row is actually recorded —
-        // never on page load. Value is the COD total (no prepaid discount).
-        trackPurchase(pixelLines, orderTotal, capiUserData);
+        // never on page load. Value is the COD total (no prepaid discount). The
+        // order_number is passed as the stable order id.
+        trackPurchase(pixelLines, orderTotal, capiUserData, orderNumber);
         // Keep the identity on this device so later AddToCart events carry the
         // same match keys.
         rememberCustomer(capiUserData);
@@ -486,7 +482,9 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
           const confirmedTotal = Number.isFinite(Number(verified.total_amount))
             ? Number(verified.total_amount)
             : orderTotal;
-          trackPurchase(pixelLines, confirmedTotal, capiUserData);
+          // verified.order_id is the database order id — the authoritative,
+          // stable identity for this paid order.
+          trackPurchase(pixelLines, confirmedTotal, capiUserData, verified.order_id);
           trackGa4Purchase(pixelLines, confirmedTotal, verified.order_id);
           // Keep the identity on this device so later AddToCart events carry the
           // same match keys.

@@ -140,6 +140,12 @@ function sanitizeCustomData(value: unknown): Record<string, unknown> {
   const contentName = clean(src.content_name, 200);
   if (contentName) out.content_name = contentName;
 
+  // Meta's standard Purchase commerce field. Passed through so the server copy
+  // carries the same order identity as the browser copy. It never affects
+  // deduplication, which is keyed on event_id.
+  const orderId = clean(src.order_id, 64);
+  if (orderId) out.order_id = orderId;
+
   const numItems = asNumber(src.num_items);
   if (numItems !== undefined) out.num_items = Math.floor(numItems);
 

@@ -368,12 +368,21 @@ function sendToCapi(
 // pass (everything before a confirmed Purchase), the identity the customer has
 // already given on this device is used instead, so those events carry the same
 // hashed match keys rather than going out anonymous.
-function track(event: string, params?: Record<string, unknown>, userData?: CapiUserData): void {
+function track(
+  event: string,
+  params?: Record<string, unknown>,
+  userData?: CapiUserData,
+  eventIdOverride?: string,
+): void {
   // Refresh the Pixel's Advanced Matching first, so this event goes out with the
   // strongest identity we hold (an update happens only when the data changed).
   syncAdvancedMatching();
 
-  const eventId = newEventId();
+  // A caller holding a stable identity for the event (Purchase, keyed on the
+  // order id) supplies its own id so a retry or a repeated verification reuses
+  // it and Meta deduplicates instead of counting the order twice. Every other
+  // event keeps generating a fresh random id.
+  const eventId = eventIdOverride ?? newEventId();
 
   whenPixelReady((fbq) => {
     // The 4th argument is Meta's eventID, which pairs this browser copy with the
@@ -473,6 +482,7 @@ export function trackPurchase(
   lines: PixelLine[],
   value: number,
   userData?: CapiUserData,
+  orderId?: string,
 ): void {
   track(
     'Purchase',
@@ -483,7 +493,12 @@ export function trackPurchase(
       num_items: lines.reduce((sum, line) => sum + line.quantity, 0),
       currency: CURRENCY,
       value,
+      // Authoritative order id (COD order_number or prepaid DB id). Sent on both
+      // copies so Meta can attribute the order, and — via the deterministic
+      // event id below — so a repeated send for the same order dedups to one.
+      ...(orderId ? { order_id: orderId } : {}),
     },
     userData,
+    orderId ? `purchase-${orderId}` : undefined,
   );
 }
