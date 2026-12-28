@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient';
 import { optimizeImage, buildProductAlt } from '../lib/image';
 import {
   trackInitiateCheckout,
+  trackAddPaymentInfo,
   trackPurchase,
   rememberCustomer,
   type PixelLine,
@@ -307,6 +308,10 @@ export function CartDrawer() {
       alert('Please fill in all required shipping fields.');
       return;
     }
+
+    // AddPaymentInfo: the customer has committed their payment details. Fired
+    // once per submit, with the same value/contents as the rest of the funnel.
+    trackAddPaymentInfo(pixelLines, orderTotal);
 
     const fullAddress = [formData.address, formData.city, formData.state, formData.pincode]
       .map((part) => part.trim())

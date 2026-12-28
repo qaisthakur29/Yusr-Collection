@@ -38,6 +38,11 @@ declare global {
   }
 }
 
+// The store's Pixel id. Kept as a literal — matching the base code in index.html
+// and the meta-capi default — because index.html is static HTML and cannot import
+// this module. Change it in all three places together.
+const META_PIXEL_ID = '2383915162384483';
+
 // How long to wait for the pixel to become genuinely live before reporting the
 // failure. Long enough to absorb a slow mobile download of `fbevents.js`, short
 // enough that a blocked pixel is flagged while the session is still open.
@@ -244,6 +249,8 @@ export function rememberCustomer(identity: CapiUserData): void {
   } catch {
     // Storage disabled: later events simply keep the anonymous match keys.
   }
+  // Keep the Pixel's own Advanced Matching in step with what was just stored.
+  syncAdvancedMatching();
 }
 
 function getRememberedCustomer(): CapiUserData | undefined {
@@ -255,6 +262,50 @@ function getRememberedCustomer(): CapiUserData | undefined {
   } catch {
     return undefined;
   }
+}
+
+// --- Browser Advanced Matching ----------------------------------------------
+//
+// The Pixel hashes identity client-side, so — unlike the server copy — it takes
+// the RAW email/phone/name. Registering them on the Pixel lifts the match quality
+// of the browser events and lets Meta stitch them to the server copies. Meta
+// allows fbq('init') to be called again with the same id, so this refreshes the
+// matching data whenever the customer's identity changes.
+
+// Meta wants the phone with its country code and digits only; a bare 10-digit
+// number is assumed Indian, matching the store's market (same rule as the server).
+function normalizePhoneForPixel(value: string | null | undefined): string | null {
+  const raw = value?.trim();
+  if (!raw) return null;
+  let digits = raw.replace(/\D/g, '');
+  if (digits.length === 10) digits = `91${digits}`;
+  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
+let advancedMatchingSignature = '';
+
+function syncAdvancedMatching(): void {
+  const identity = getRememberedCustomer();
+  const params: Record<string, string> = {};
+  const email = identity?.email?.trim().toLowerCase();
+  const phone = normalizePhoneForPixel(identity?.phone);
+  const firstName = identity?.firstName?.trim().toLowerCase();
+  const lastName = identity?.lastName?.trim().toLowerCase();
+  const externalId = getExternalId();
+  if (email) params.em = email;
+  if (phone) params.ph = phone;
+  if (firstName) params.fn = firstName;
+  if (lastName) params.ln = lastName;
+  if (externalId) params.external_id = externalId;
+  if (!params.em && !params.ph && !params.fn && !params.ln && !params.external_id) return;
+
+  // fbq('init') is idempotent for a given id but re-runs its hashing work, so
+  // only call it when the matching data actually changed.
+  const signature = JSON.stringify(params);
+  if (signature === advancedMatchingSignature) return;
+  advancedMatchingSignature = signature;
+
+  whenPixelReady((fbq) => fbq('init', META_PIXEL_ID, params));
 }
 
 // Fire-and-forget: tracking must never block or break checkout. `keepalive`
@@ -318,6 +369,10 @@ function sendToCapi(
 // already given on this device is used instead, so those events carry the same
 // hashed match keys rather than going out anonymous.
 function track(event: string, params?: Record<string, unknown>, userData?: CapiUserData): void {
+  // Refresh the Pixel's Advanced Matching first, so this event goes out with the
+  // strongest identity we hold (an update happens only when the data changed).
+  syncAdvancedMatching();
+
   const eventId = newEventId();
 
   whenPixelReady((fbq) => {
@@ -357,6 +412,9 @@ export function trackPageView(): void {
 // in index.html fired that copy with an event_id it generated inline
 // (window.__fbPageViewId), so reusing it here lets Meta deduplicate the two.
 export function trackInitialPageView(): void {
+  // A returning visitor already has identity stored, so register it on the Pixel
+  // before the first event of the session.
+  syncAdvancedMatching();
   const eventId = window.__fbPageViewId ?? newEventId();
   sendToCapi('PageView', eventId, undefined, undefined);
 }
@@ -389,6 +447,19 @@ export function trackAddToCart(
 
 export function trackInitiateCheckout(lines: PixelLine[], value: number): void {
   track('InitiateCheckout', {
+    content_ids: lines.map((line) => line.id),
+    contents: toContents(lines),
+    content_type: 'product',
+    num_items: lines.reduce((sum, line) => sum + line.quantity, 0),
+    currency: CURRENCY,
+    value,
+  });
+}
+
+// The customer committed their payment details. Meta uses this to attribute the
+// payment step between InitiateCheckout and Purchase.
+export function trackAddPaymentInfo(lines: PixelLine[], value: number): void {
+  track('AddPaymentInfo', {
     content_ids: lines.map((line) => line.id),
     contents: toContents(lines),
     content_type: 'product',

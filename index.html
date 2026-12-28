@@ -36,6 +36,8 @@
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
+      // Pixel id must match META_PIXEL_ID in src/lib/metaPixel.ts and
+      // DEFAULT_PIXEL_ID in supabase/functions/meta-capi/index.ts.
       fbq('init', '2383915162384483');
       // Generate the PageView event_id inline so the server-side Conversions API
       // copy (sent by src/lib/metaPixel.ts) can reuse it and Meta deduplicates the

@@ -25,6 +25,7 @@ const ALLOWED_EVENTS = new Set([
   'ViewContent',
   'AddToCart',
   'InitiateCheckout',
+  'AddPaymentInfo',
   'Purchase',
 ]);
 
