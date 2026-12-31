@@ -147,7 +147,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
                   WhatsApp Support (+91 9326184407)
                 </a>
                 <p className="text-[11px] text-[#666666] text-center font-body">
-                  Rooted in Faith. Built on Struggles.
+                  Heavyweight Streetwear. Made in India.
                 </p>
               </div>
             </div>

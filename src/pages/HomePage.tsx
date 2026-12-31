@@ -32,11 +32,11 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
       <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] min-h-[420px] max-h-[850px] bg-[#121212] overflow-hidden">
         {/* The page's single H1. The hero is artwork with no headline of its own,
             so the brand value proposition lives here as the page heading. */}
-        <h1 className="sr-only">Premium Islamic Streetwear for the Believers</h1>
+        <h1 className="sr-only">Heavyweight Oversized Graphic Tees</h1>
         {/* Full Banner Image with object-top guarantee */}
         <img
           src={optimizeImage('/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.png', 1600)}
-          alt="Yusr Collection — premium Islamic streetwear oversized tees"
+          alt="Yusr Collection — heavyweight oversized graphic tees"
           loading="eager"
           decoding="async"
           fetchPriority="high"
@@ -144,11 +144,11 @@ export function HomePage({ onNavigate, onSelectProduct }: HomePageProps) {
             OUR PHILOSOPHY
           </span>
           <h2 className="font-redaction font-extrabold text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight mb-6 leading-tight">
-            "ROOTED IN FAITH. <br />
-            BUILT ON STRUGGLES."
+            "BUILT FOR THE STREETS. <br />
+            MADE TO LAST."
           </h2>
           <p className="font-body text-neutral-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-            Streetwear culture became loud and vulgar. There was a void for clothing that felt aggressive and premium on the streets, yet stayed completely grounded in Islamic modesty. We fill that void.
+            Streetwear got loud and throwaway. We build heavyweight 240 GSM oversized tees with bold, original graphics — made to be worn every day, not replaced every season.
           </p>
           <a
             href="/about"

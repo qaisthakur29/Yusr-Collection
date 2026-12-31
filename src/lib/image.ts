@@ -41,12 +41,12 @@ function normaliseForMatch(value: string): string {
  * added Supabase product always gets an SEO-friendly alt without any manual
  * work. Every product <img> in the app must go through this function.
  *
- * Catalogue names are already descriptive (e.g. "YŪSR "Tawakkul" Serene Ocean
+ * Catalogue names are already descriptive (e.g. "YŪSR Washed Charcoal
  * Oversized Tee"), so the brand and the category are appended only when the
  * name does not already carry them. That keeps the output free of duplicated
  * words no matter how a future product happens to be named.
  *
- *   buildProductAlt(product)            -> 'YŪSR "Tawakkul" Serene Ocean Oversized Tee'
+ *   buildProductAlt(product)            -> 'YŪSR Washed Charcoal Oversized Tee'
  *   buildProductAlt(product, 'view 2')  -> '... Oversized Tee — view 2'
  */
 export function buildProductAlt(

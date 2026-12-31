@@ -3,7 +3,6 @@ import { CartProvider } from './context/CartContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
-import { FloatingLetters } from './components/FloatingLetters';
 import { HomePage } from './pages/HomePage';
 import { Product, fetchProductBySlug, fetchProductsFromDB } from './data/products';
 import { trackInitialPageView, trackPageView } from './lib/metaPixel';
@@ -252,9 +251,6 @@ export default function App() {
   return (
     <CartProvider>
       <div className="min-h-[100dvh] flex flex-col bg-[#F9F6F0] text-[#1A1A1A] overflow-x-hidden">
-        {/* Decorative floating-letter texture, fixed behind every route. */}
-        <FloatingLetters />
-
         {/* Global Navigation */}
         <Navbar currentPath={currentPath} onNavigate={navigateTo} />
 

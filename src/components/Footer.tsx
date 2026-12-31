@@ -96,10 +96,10 @@ export function Footer({ onNavigate }: FooterProps) {
               />
             </a>
             <p className="text-sm text-[#666666] max-w-sm leading-relaxed">
-              Yusr means "Ease". We craft modest, high-end streetwear for believers, gym bros, and fighters who carry their legacy with pride.
+              We build premium, high-end streetwear for people who want heavyweight quality with a clean, confident look.
             </p>
             <div className="pt-1 text-xs text-[#1A1A1A]">
-              <span className="text-[#C62828] font-bold">Rooted in Faith.</span> Built on Struggles.
+              <span className="text-[#C62828] font-bold">Built Heavy.</span> Made to Last.
             </div>
           </div>
 
@@ -233,9 +233,9 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="pt-8 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#666666]">
           <p>© {new Date().getFullYear()} YUSR COLLECTION. All rights reserved.</p>
           <div className="flex items-center gap-4 text-xs">
-            <span>Made with Tawakkul</span>
+            <span>Made in India</span>
             <span aria-hidden="true">·</span>
-            <span>Wear Your Ease</span>
+            <span>Heavyweight Streetwear</span>
           </div>
         </div>
       </div>

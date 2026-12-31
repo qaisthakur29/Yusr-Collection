@@ -134,7 +134,7 @@ export function TrackOrderPage() {
                 <p className="text-[11px] text-[#666666] font-body max-w-md mx-auto border-t border-[#E5E5E5] pt-3">
                   If you just placed the order, please allow 24 hours for it to sync. Still having trouble?{' '}
                   <a
-                    href="https://wa.me/919326184407?text=Salam!%20I%20need%20help%20tracking%20my%20order."
+                    href="https://wa.me/919326184407?text=Hi!%20I%20need%20help%20tracking%20my%20order."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-[#1A1A1A] underline underline-offset-2"
@@ -274,7 +274,7 @@ export function TrackOrderPage() {
             </p>
             <div className="pt-2">
               <a
-                href="https://wa.me/919326184407?text=Salam!%20I%20need%20a%20tracking%20update%20for%20my%20Order%20ID:"
+                href="https://wa.me/919326184407?text=Hi!%20I%20need%20a%20tracking%20update%20for%20my%20Order%20ID:"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[44px] px-6 py-2.5 bg-[#25D366] text-white font-heading font-bold text-xs uppercase tracking-wide inline-flex items-center gap-2"

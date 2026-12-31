@@ -93,7 +93,7 @@ export function ReturnsPage() {
 
             <div className="pt-2">
               <a
-                href="https://wa.me/919326184407?text=Salam!%20I%20want%20to%20raise%20a%20Return/Exchange%20request%20for%20Order%20ID:"
+                href="https://wa.me/919326184407?text=Hi!%20I%20want%20to%20raise%20a%20Return/Exchange%20request%20for%20Order%20ID:"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[46px] px-6 py-3 bg-[#25D366] text-white font-heading font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2"

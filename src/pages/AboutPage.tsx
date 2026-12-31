@@ -20,28 +20,28 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             THE YUSR STORY
           </h1>
           <p className="font-heading font-semibold text-sm sm:text-base text-[#C62828] uppercase tracking-wide mt-2">
-            Rooted in Faith. Built on Struggles.
+            Built Heavy. Worn Daily.
           </p>
         </div>
 
         {/* Content - Keeping the raw, emotional tone of the founder's story exactly as provided */}
         <div className="font-body text-[#1A1A1A] space-y-6 text-sm sm:text-base leading-relaxed">
           <p className="text-lg font-medium text-[#1A1A1A] leading-relaxed">
-            Yusr (pronounced <span className="font-bold">Yoo-sr</span>) means "Ease" and "Aasani". But this brand wasn't built in a day of ease; it was built on years of struggle, learning, and the will to do better.
+            Yusr (pronounced <span className="font-bold">Yoo-sr</span>) stands for one simple idea: premium streetwear that feels effortless to wear and is genuinely built to last.
           </p>
 
           <p>
-            My journey started at the age of 13 with POD (Print on Demand), dropshipping, and reselling. I’ve made my mistakes, and I don’t claim to be perfect. I am not a saint; I am just a flawed human, a "gunahgar," trying every day to be better and take a step towards my Deen.
+            My journey started at 13 with POD (print on demand), dropshipping and reselling. I made plenty of mistakes along the way — I'm not claiming to be perfect, just someone who keeps learning and trying to do a little better each time.
           </p>
 
           <div className="p-6 bg-[#F9F9F9] border-l-4 border-[#C62828] my-6">
             <p className="font-heading font-semibold text-sm sm:text-base text-[#1A1A1A] uppercase leading-snug">
-              "Looking around, I saw the streetwear culture becoming increasingly loud and vulgar. There was a massive void for a brand that felt premium, looked aggressive on the streets, yet stayed completely true to our Islamic identity and modesty."
+              "Looking around, I saw streetwear getting louder and more disposable. There was a real gap for a brand that felt premium and looked sharp on the street, but was actually built to last."
             </p>
           </div>
 
           <p>
-            I created Yusr Collection for the youth who want to express themselves without compromising their values. For the fighters, the gym bros, and the believers who carry their legacy with pride.
+            I built Yusr Collection for people who want to express themselves through what they wear — for the street, the gym, and everywhere in between.
           </p>
 
           <p>
@@ -54,7 +54,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
           <div className="pt-6 border-t border-[#E5E5E5] text-center">
             <h3 className="font-heading font-extrabold text-xl sm:text-2xl uppercase tracking-wider text-[#1A1A1A]">
-              WEAR YOUR IDENTITY. WEAR YOUR EASE.
+              BUILT HEAVY. WORN DAILY.
             </h3>
             <p className="text-xs text-[#666666] font-heading uppercase tracking-widest mt-2">
               — FOUNDER, YUSR COLLECTION

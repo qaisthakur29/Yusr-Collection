@@ -1,4 +1,26 @@
 {
+  "redirects": [
+    {
+      "source": "/product/alhamdulillah-tee",
+      "destination": "/product/washed-charcoal-oversized-tee",
+      "permanent": true
+    },
+    {
+      "source": "/product/yusr-rijal-al-fajr",
+      "destination": "/product/pitch-black-oversized-tee",
+      "permanent": true
+    },
+    {
+      "source": "/product/signature-crimson",
+      "destination": "/product/crimson-oversized-tee",
+      "permanent": true
+    },
+    {
+      "source": "/product/strength-honour-sacrifice",
+      "destination": "/shop",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

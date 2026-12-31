@@ -20,7 +20,7 @@ export const SITE_URL = 'https://yusrcollection.store';
 export const SITE_NAME = 'YUSR COLLECTION';
 
 export const DEFAULT_DESCRIPTION =
-  'Rooted in Faith. Built on Struggles. Premium, heavyweight 240 GSM modest streetwear crafted for the believers.';
+  'Premium heavyweight 240 GSM oversized graphic tees. Drop-shoulder fit, made in India, shipped pan-India.';
 
 // Used as the social preview image for pages that have no image of their own.
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/aistudio/HERO_SECTION_BANNER_83e65a6d.png`;
@@ -33,7 +33,7 @@ export interface PageSeo {
 }
 
 const HOME_SEO: PageSeo = {
-  title: 'YUSR COLLECTION | Premium Islamic Streetwear',
+  title: 'YUSR COLLECTION | Heavyweight Oversized Streetwear',
   description: DEFAULT_DESCRIPTION,
 };
 
@@ -44,12 +44,12 @@ export const STATIC_ROUTE_SEO: Record<string, PageSeo> = {
   '/shop': {
     title: 'Shop All Oversized Tees | YUSR COLLECTION',
     description:
-      'Browse the full YUSR COLLECTION drop: heavyweight 240 GSM oversized tees with modest, faith-led graphics. Free shipping on prepaid orders across India.',
+      'Browse the full YUSR COLLECTION drop: heavyweight 240 GSM oversized tees with bold graphic prints. Free shipping on prepaid orders across India.',
   },
   '/about': {
     title: 'Our Story | YUSR COLLECTION',
     description:
-      'Yusr means ease. Read how YUSR COLLECTION crafts modest, high-end streetwear for believers who carry their legacy with pride.',
+      'Read how YUSR COLLECTION builds premium, heavyweight streetwear in India — 240 GSM oversized tees made for everyday wear.',
   },
   '/returns': {
     title: 'Returns & Size Exchange Policy | YUSR COLLECTION',

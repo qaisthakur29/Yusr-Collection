@@ -108,7 +108,7 @@ export function ProductDetailPage({ product, onNavigate }: ProductDetailPageProp
   };
 
   const handleWhatsAppOrder = () => {
-    const msg = `Salam! I would like to order *${product.name}* (Size: ${selectedSize}) for ₹${product.price}. Please share payment details and dispatch timeline.`;
+    const msg = `Hi! I would like to order *${product.name}* (Size: ${selectedSize}) for ₹${product.price}. Please share payment details and dispatch timeline.`;
     const url = `https://wa.me/919326184407?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };

@@ -10,7 +10,7 @@ export function ContactPage() {
 
   const handleSendWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
-    const queryText = `Salam Yusr Team!
+    const queryText = `Hi Yusr Team!
 Name: ${formData.name || 'Customer'}
 ${formData.orderId ? `Order ID: ${formData.orderId}\n` : ''}Message: ${formData.message}`;
 
@@ -38,7 +38,7 @@ ${formData.orderId ? `Order ID: ${formData.orderId}\n` : ''}Message: ${formData.
         {/* Large WhatsApp Primary Button (Green #25D366) */}
         <div className="mb-10 space-y-3">
           <a
-            href="https://wa.me/919326184407?text=Salam!%20I%20have%20an%20inquiry%20regarding%20Yusr%20Collection:"
+            href="https://wa.me/919326184407?text=Hi!%20I%20have%20an%20inquiry%20regarding%20Yusr%20Collection:"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full min-h-[56px] py-4 px-6 bg-[#25D366] hover:bg-[#20ba59] text-white font-heading font-bold text-sm sm:text-base uppercase tracking-[0.05em] transition-all flex items-center justify-center gap-3 shadow-md hover:shadow-lg"

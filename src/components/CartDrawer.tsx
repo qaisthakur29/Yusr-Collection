@@ -332,7 +332,7 @@ export function CartDrawer() {
       const paymentIdLine = razorpayPaymentId
         ? `\n🧾 *Razorpay Payment ID:* ${razorpayPaymentId}`
         : '';
-      const msg = `Salam! I would like to place an order on Yusr Collection:
+      const msg = `Hi! I would like to place an order on Yusr Collection:
 
 📦 *Order ID:* ${orderNumber}
 👤 *Name:* ${formData.name}
@@ -343,7 +343,7 @@ ${paymentDetails}${paymentIdLine}
 🛍️ *Items:*
 ${orderItemsSummary}
 
-Please confirm my order and share payment/tracking details. Alhamdulillah!`;
+Please confirm my order and share payment/tracking details.`;
 
       window.open(`https://wa.me/919326184407?text=${encodeURIComponent(msg)}`, '_blank');
     };
@@ -597,7 +597,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               <div className="w-16 h-16 rounded-full bg-[#C2A77A]/20 flex items-center justify-center text-[#111111] mb-4">
                 <Check className="w-8 h-8 text-[#111111]" />
               </div>
-              <h3 className="font-heading font-bold text-xl uppercase mb-2">Alhamdulillah! Order Initiated</h3>
+              <h3 className="font-heading font-bold text-xl uppercase mb-2">Order Initiated</h3>
               <p className="text-sm text-[#666666] mb-6 font-body">
                 We are opening WhatsApp with your order details so our team can immediately confirm processing and dispatch.
               </p>
@@ -820,7 +820,7 @@ Please confirm my order and share payment/tracking details. Alhamdulillah!`;
               <ShoppingBag className="w-12 h-12 text-[#E5E5E5] mb-3 stroke-[1.2]" />
               <p className="font-heading font-bold text-sm uppercase tracking-wide mb-1">Your cart is empty</p>
               <p className="text-xs text-[#666666] mb-6 max-w-[220px]">
-                Discover our signature drops crafted for ease and legacy.
+                Discover our signature drops, built for everyday wear.
               </p>
               <button
                 onClick={closeCart}

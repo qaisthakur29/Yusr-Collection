@@ -80,7 +80,7 @@ export function ShopPage({ onSelectProduct }: ShopPageProps) {
               THE YUSR CATALOG
             </h1>
             <p className="text-xs sm:text-sm text-[#666666] mt-1 font-body">
-              Heavyweight 240 GSM modest streetwear crafted without compromise.
+              Heavyweight 240 GSM oversized tees crafted without compromise.
             </p>
           </div>
 
