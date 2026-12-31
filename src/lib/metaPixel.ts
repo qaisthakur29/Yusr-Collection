@@ -164,10 +164,44 @@ function newEventId(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function readCookie(name: string): string | null {
+// _fbc/_fbp are forwarded to the Conversions API exactly as the browser stores
+// them, so they are read raw. decodeURIComponent would rewrite the click id
+// inside _fbc and make Meta flag the server copy as "modified fbcId".
+function readRawCookie(name: string): string | null {
   const pattern = new RegExp(`(?:^|; )${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=([^;]*)`);
   const match = document.cookie.match(pattern);
-  return match ? decodeURIComponent(match[1]) : null;
+  return match ? match[1] : null;
+}
+
+// Shape of a valid _fbc/_fbp: fb.<subdomainIndex>.<creationTime>.<id>. Only used
+// to reject a corrupt cookie, never to rewrite one.
+const FBC_FBP_PATTERN = /^fb\.\d{1,2}\.\d{10,16}\.[^\s;]{1,300}$/;
+
+// Meta accepts an _fbc built as fb.<subdomainIndex>.<creationTime>.<fbclid>. Only
+// used as a fallback when the Parameter Builder could not write the cookie (it
+// was blocked). The fbclid is read from the landing URL without decoding, so a
+// mixed-case click id is preserved exactly, and the result is persisted so every
+// later event on this browser reuses the same value.
+const FBC_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
+
+function readFbclid(): string | null {
+  const match = window.location.search.match(/[?&]fbclid=([^&#]+)/);
+  return match ? match[1] : null;
+}
+
+function getFbc(): string | null {
+  const existing = readRawCookie('_fbc');
+  if (existing && FBC_FBP_PATTERN.test(existing)) return existing;
+  const fbclid = readFbclid();
+  if (!fbclid) return null;
+  const fbc = `fb.1.${Date.now()}.${fbclid}`;
+  try {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `_fbc=${fbc}; path=/; max-age=${FBC_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+  } catch {
+    // Cookie write blocked: the value is still sent with this event.
+  }
+  return fbc;
 }
 
 function getExternalId(): string | null {
@@ -339,8 +373,8 @@ function sendToCapi(
       first_name: userData?.firstName ?? null,
       last_name: userData?.lastName ?? null,
       external_id: getExternalId(),
-      fbp: readCookie('_fbp'),
-      fbc: readCookie('_fbc'),
+      fbp: readRawCookie('_fbp'),
+      fbc: getFbc(),
     },
     custom_data: params ?? {},
   });

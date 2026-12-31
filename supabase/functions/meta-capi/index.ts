@@ -83,6 +83,16 @@ function clean(value: unknown, max: number): string | null {
   return typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
 }
 
+// _fbc/_fbp must reach Meta byte-for-byte: Meta matches the fbclid inside fbc
+// against the click it recorded, so any trim, lowercasing, decoding or
+// truncation makes it flag the value as "modified". Validate the shape only and
+// drop an invalid value — never rewrite a valid one.
+const FBC_FBP_PATTERN = /^fb\.\d{1,2}\.\d{10,16}\.[^\s;]{1,300}$/;
+
+function rawClickId(value: unknown): string | null {
+  return typeof value === 'string' && FBC_FBP_PATTERN.test(value) ? value : null;
+}
+
 // Meta hashes a lower-cased, trimmed address; anything without an @ is dropped
 // rather than hashed into a matching field that can never match.
 function normalizeEmail(value: unknown): string | null {
@@ -210,8 +220,8 @@ Deno.serve(async (req) => {
     const firstName = normalizeName(userData.first_name);
     const lastName = normalizeName(userData.last_name);
     const externalId = clean(userData.external_id, 128);
-    const fbp = clean(userData.fbp, 256);
-    const fbc = clean(userData.fbc, 256);
+    const fbp = rawClickId(userData.fbp);
+    const fbc = rawClickId(userData.fbc);
 
     const hashed: Record<string, unknown> = {};
     if (email) hashed.em = [await sha256Hex(email)];
